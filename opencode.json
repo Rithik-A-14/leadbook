@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "gitnexus": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "gitnexus-mcp@latest"
+        ]
+      },
+      "magic-mcp": {
+        "type": "remote",
+        "url": "https://21st.dev/api/mcp"
+      }
+    }
+  }
+}
