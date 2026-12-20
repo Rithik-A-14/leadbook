@@ -11,6 +11,7 @@ import healthRoutes from './modules/health/health.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import oauthRoutes from './modules/oauth/oauth.routes.js';
 import magiclinkRoutes from './modules/magiclink/magiclink.routes.js';
+import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
 import leadsRoutes from './modules/leads/leads.routes.js';
 import contactsRoutes from './modules/contacts/contacts.routes.js';
 import notesRoutes from './modules/notes/notes.routes.js';
@@ -35,6 +36,7 @@ app.use('/contacts', contactsRoutes);
 app.use('/notes', notesRoutes);
 app.use('/tasks', tasksRoutes);
 app.use('/deals', dealsRoutes);
+app.use('/dashboard', dashboardRoutes);
 
 // 404 handler
 app.use((_req, res) => {

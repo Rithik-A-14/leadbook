@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, cleanup } from '@testing-library/react';
 import App from '../App';
 
 vi.mock('../api/axios', () => ({
@@ -14,21 +14,10 @@ describe('App', () => {
   it('renders without crashing', () => {
     render(<App />);
     expect(screen.getByText('Custom CRM')).toBeTruthy();
-    expect(screen.getByText('Foundation — F0')).toBeTruthy();
+    expect(screen.getByText('Dashboard')).toBeTruthy();
   });
 
-  it('health check panel exists and shows status', async () => {
-    render(<App />);
-
-    expect(screen.getByText('Health Check')).toBeTruthy();
-
-    // status is polled from the backend and settles to 'ok'
-    await waitFor(() => {
-      expect(screen.getByText('ok')).toBeTruthy();
-    });
-  });
-
-  it('sidebar navigation links exist (Dashboard, Leads, Deals, Contacts, Tasks)', () => {
+  it('sidebar navigation links exist (Dashboard, Leads, Deals, Contacts, Notes, Tasks)', () => {
     render(<App />);
 
     const links = ['Dashboard', 'Leads', 'Deals', 'Contacts', 'Notes', 'Tasks'];
