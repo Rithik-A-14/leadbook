@@ -22,6 +22,7 @@ function isEditableTarget(target) {
 export default function App() {
   const [route, setRoute] = useState(window.location.pathname);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
 
   useEffect(() => {
@@ -73,24 +74,19 @@ export default function App() {
 
   return (
     <Shell>
-      <Header
-        route={route}
-        onNavSelect={navigate}
-        menuOpen={sidebarOpen}
-        onMenuToggle={() => setSidebarOpen((open) => !open)}
-        onOpenCommandMenu={() => setCommandOpen(true)}
-      />
       <CommandMenu
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
         onNavigate={navigate}
         onSignOut={handleSignOut}
       />
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <div className="flex flex-1 min-h-screen w-full">
         <Sidebar
           route={route}
           onNavSelect={navigate}
           isOpen={sidebarOpen}
+          expanded={sidebarExpanded}
+          onToggleExpand={() => setSidebarExpanded((v) => !v)}
           onClose={() => setSidebarOpen(false)}
         />
         {sidebarOpen && (
@@ -100,25 +96,33 @@ export default function App() {
             aria-hidden="true"
           />
         )}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 min-w-0 bg-background">
-          <div className="w-full">
-            {route === '/contacts' ? (
-              <Contacts />
-            ) : route === '/leads' ? (
-              <Leads />
-            ) : route === '/deals' ? (
-              <Pipeline />
-            ) : route === '/notes' ? (
-              <Notes />
-            ) : route === '/tasks' ? (
-              <Tasks />
-            ) : route === '/settings' ? (
-              <Settings />
-            ) : (
-              <Dashboard />
-            )}
-          </div>
-        </main>
+        <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+          <Header
+            onNavSelect={navigate}
+            menuOpen={sidebarOpen}
+            onMenuToggle={() => setSidebarOpen((open) => !open)}
+            onOpenCommandMenu={() => setCommandOpen(true)}
+          />
+          <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8 min-w-0 bg-background">
+            <div className="w-full">
+              {route === '/contacts' ? (
+                <Contacts />
+              ) : route === '/leads' ? (
+                <Leads />
+              ) : route === '/deals' ? (
+                <Pipeline />
+              ) : route === '/notes' ? (
+                <Notes />
+              ) : route === '/tasks' ? (
+                <Tasks />
+              ) : route === '/settings' ? (
+                <Settings />
+              ) : (
+                <Dashboard />
+              )}
+            </div>
+          </main>
+        </div>
       </div>
     </Shell>
   );
