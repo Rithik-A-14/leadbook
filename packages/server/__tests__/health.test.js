@@ -5,7 +5,7 @@ import supertest from 'supertest';
 // Test env vars (incl. DATABASE_URL/JWT_*) are set in __tests__/_setup.js,
 // which runs before this file's imports are evaluated. No real DB connection
 // is made for /health.
-import { app } from '../src/server.js';
+import { app } from '../src/app.js';
 
 const request = supertest(app);
 

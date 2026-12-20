@@ -8,7 +8,7 @@ vi.mock('../src/config/db.js', () => ({
 }));
 
 import { pool } from '../src/config/db.js';
-import { app } from '../src/server.js';
+import { app } from '../src/app.js';
 
 const request = supertest(app);
 const userId = 'user-1';

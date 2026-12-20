@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Plus, Search, LayoutGrid, AlertCircle } from 'lucide-react';
 import { contactsApi } from '../api/contacts';
-import ContactsGrid from '../components/ContactsGrid';
-import ContactTags from '../components/ContactTags';
-import ContactDetailDrawer from '../components/ContactDetailDrawer';
-import ContactForm from '../components/ContactForm';
+import ContactsGrid from '../components/contacts/ContactsGrid';
+import ContactTags from '../components/contacts/ContactTags';
+import ContactDetailDrawer from '../components/contacts/ContactDetailDrawer';
+import ContactForm from '../components/contacts/ContactForm';
 
 /**
  * Contacts page — searchable, taggable contact grid with favorites, a detail

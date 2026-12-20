@@ -6,3 +6,5 @@ export async function sendMagicLinkEmail(email, magicLink) {
   console.log(`[MOCK EMAIL] Magic link for ${email}: ${magicLink}`);
   return { messageId: `mock-${Date.now()}`, to: email };
 }
+
+export default { sendMagicLinkEmail };

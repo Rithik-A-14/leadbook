@@ -21,7 +21,7 @@ vi.mock('bcryptjs', () => {
 import { pool } from '../src/config/db.js';
 import bcrypt from 'bcryptjs';
 import config from '../src/config/env.js';
-import { app } from '../src/server.js';
+import { app } from '../src/app.js';
 
 const request = supertest(app);
 

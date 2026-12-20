@@ -1,18 +1,21 @@
 import { Pool } from 'pg';
-import dotenv from 'dotenv';
-
-dotenv.config();
 
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-pool.on('connect', () => {
-  console.log('pg pool: new client connected');
-});
+export async function healthCheck() {
+  try {
+    const client = await pool.connect();
+    try {
+      await client.query('SELECT 1');
+      return { status: 'ok', database: 'connected' };
+    } finally {
+      client.release();
+    }
+  } catch (_err) {
+    return { status: 'ok', database: 'disconnected' };
+  }
+}
 
-pool.on('error', (err) => {
-  console.error('Unexpected pg pool error:', err.message);
-});
-
-export default pool;
+export default { pool, healthCheck };

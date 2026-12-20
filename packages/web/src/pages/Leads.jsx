@@ -1,11 +1,11 @@
 import { useState, useCallback, useEffect } from 'react';
 import { leadsApi } from '../api/leads';
-import LeadFilters from '../components/LeadFilters';
-import LeadsTable from '../components/LeadsTable';
-import LeadsCardView from '../components/LeadsCardView';
-import LeadCsvExport from '../components/LeadCsvExport';
-import LeadForm from '../components/LeadForm';
-import LeadDetailDrawer from '../components/LeadDetailDrawer';
+import LeadFilters from '../components/leads/LeadFilters';
+import LeadsTable from '../components/leads/LeadsTable';
+import LeadsCardView from '../components/leads/LeadsCardView';
+import LeadCsvExport from '../components/leads/LeadCsvExport';
+import LeadForm from '../components/leads/LeadForm';
+import LeadDetailDrawer from '../components/leads/LeadDetailDrawer';
 
 const DEFAULT_FILTERS = { stage: '', priority: '', source: '', search: '', page: 1 };
 const DEFAULT_SORT = { column: 'createdAt', direction: 'desc' };

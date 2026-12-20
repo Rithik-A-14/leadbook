@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Plus, Loader2, Clock, CheckCircle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { tasksApi } from '../api/tasks';
+import TaskGroup from '../components/tasks/task-group.jsx';
+import TaskProgressBar from '../components/tasks/task-progress-bar.jsx';
 
 const STATUS_GROUPS = [
   { id: 'overdue', label: 'Overdue', icon: 'clock', color: 'text-rose-600' },
@@ -8,12 +10,6 @@ const STATUS_GROUPS = [
   { id: 'in_progress', label: 'In Progress', icon: 'clock', color: 'text-blue-600' },
   { id: 'completed', label: 'Completed', icon: 'check-circle', color: 'text-emerald-600' },
 ];
-
-const PRIORITY_COLORS = {
-  low: 'bg-gray-100 text-gray-700',
-  medium: 'bg-blue-100 text-blue-700',
-  high: 'bg-rose-100 text-rose-700',
-};
 
 export default function Tasks() {
   const [tasks, setTasks] = useState([]);
@@ -89,7 +85,7 @@ export default function Tasks() {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
-        <Loader2 className="w-6 h-6 animate-spin" />
+        <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
         <span>Loading tasks…</span>
       </div>
     );
@@ -131,7 +127,7 @@ export default function Tasks() {
             type="date"
             value={newDueDate}
             onChange={(e) => setNewDueDate(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
           <button
             type="submit"
@@ -142,27 +138,18 @@ export default function Tasks() {
         </form>
       </div>
 
-      {/* Progress bar */}
       <div className="mb-6 rounded-xl border border-border bg-background p-4">
         <div className="flex justify-between mb-2">
           <span className="text-sm font-semibold text-foreground">Completion Progress</span>
           <span className="text-sm font-medium text-primary-600">{progress}%</span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
-          <div
-            className="bg-primary-600 h-2 rounded-full transition-all duration-300"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+        <TaskProgressBar progress={progress} />
         <div className="flex justify-between text-xs text-muted mt-2">
           <span>{stats?.completed_count ?? 0} / {stats?.total ?? 0} completed</span>
-          <span>
-            {stats?.overdue_count ?? 0} overdue · {stats?.today_count ?? 0} due today
-          </span>
+          <span>{stats?.overdue_count ?? 0} overdue · {stats?.today_count ?? 0} due today</span>
         </div>
       </div>
 
-      {/* Task groups */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
         {STATUS_GROUPS.map((group) => {
           const groupTasks =
@@ -171,94 +158,10 @@ export default function Tasks() {
             group.id === 'in_progress' ? pending.filter((t) => t.status === 'in_progress') :
             completed;
           return (
-            <TaskGroup
-              key={group.id}
-              group={group}
-              tasks={groupTasks}
-              today={today}
-              onToggle={handleToggle}
-              onDelete={handleDelete}
-            />
+            <TaskGroup key={group.id} group={group} tasks={groupTasks} today={today} onToggle={handleToggle} onDelete={handleDelete} />
           );
         })}
       </div>
-    </div>
-  );
-}
-
-function TaskGroup({ group, tasks: groupTasks, today, onToggle, onDelete }) {
-  return (
-    <div className="rounded-xl border border-border bg-background flex flex-col">
-      <div className="border-b border-border px-3 py-2 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          {group.icon === 'clock' ? <Clock size={14} className={group.color} /> : <CheckCircle size={14} className={group.color} />}
-          <span className={`font-semibold text-sm ${group.color}`}>{group.label}</span>
-        </div>
-        <span className="text-xs font-medium text-muted">{groupTasks.length}</span>
-      </div>
-      <div className="p-2 space-y-2 max-h-[500px] overflow-y-auto">
-        {groupTasks.length === 0 ? (
-          <div className="px-3 py-4 text-center text-xs text-muted">No tasks</div>
-        ) : (
-          groupTasks.map((task) => (
-            <TaskItem
-              key={task.id}
-              task={task}
-              today={today}
-              onToggle={onToggle}
-              onDelete={onDelete}
-            />
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
-
-function TaskItem({ task, today, onToggle, onDelete }) {
-  const isOverdue = !task.completed && task.due_date && task.due_date < today;
-  const isToday = !task.completed && task.due_date === today;
-  const priorityClass = PRIORITY_COLORS[task.priority] || 'bg-gray-100 text-gray-700';
-
-  return (
-    <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-transparent hover:bg-gray-50 transition group">
-      <input
-        type="checkbox"
-        checked={task.completed}
-        onChange={() => onToggle(task)}
-        className="mt-1 text-primary-600"
-      />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-baseline gap-2 mb-1">
-          <span
-            className={`text-sm font-medium truncate ${
-              task.completed ? 'line-through text-muted' : 'text-foreground'
-            }`}
-          >
-            {task.title}
-          </span>
-          <span className={`text-xs px-1.5 py-0.5 rounded ${priorityClass}`}>
-            {task.priority}
-          </span>
-        </div>
-        <div className="text-xs text-muted flex gap-3">
-          {task.due_date ? (
-            <span className={`flex items-center gap-1 ${
-              isOverdue ? 'text-rose-600 font-medium' : isToday ? 'text-amber-600 font-medium' : 'text-muted'
-            }`}>
-              {isOverdue ? '⚠' : ''}{task.due_date}
-            </span>
-          ) : null}
-        </div>
-      </div>
-      <button
-        type="button"
-        onClick={() => onDelete(task.id)}
-        className="text-gray-400 hover:text-rose-600 transition"
-        aria-label="Delete task"
-      >
-        ✕
-      </button>
     </div>
   );
 }

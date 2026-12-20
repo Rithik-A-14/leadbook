@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from './api/axios';
+import { Shell, Header, Sidebar } from './components/layout/shell.jsx';
 import Contacts from './pages/Contacts';
 import Leads from './pages/Leads';
 import Pipeline from './pages/Pipeline';
@@ -8,25 +9,12 @@ import Login from './pages/Login';
 import OAuthCallback from './pages/OAuthCallback';
 import MagicLinkVerify from './pages/MagicLinkVerify';
 
-const NavLink = ({ children, href, active, onClick }) => (
-  <a
-    href={href}
-    onClick={onClick}
-    className={`block px-3 py-2 text-sm rounded-md transition ${
-      active
-        ? 'bg-primary-100 text-primary-900'
-        : 'text-gray-700 hover:bg-gray-100'
-    }`}
-  >
-    {children}
-  </a>
-);
-
 export default function App() {
   const [health, setHealth] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [route, setRoute] = useState(window.location.pathname);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     api
@@ -50,6 +38,7 @@ export default function App() {
   const navigate = (href) => {
     window.history.pushState({}, '', href);
     setRoute(window.location.pathname);
+    setSidebarOpen(false);
   };
 
   const status = loading
@@ -64,68 +53,22 @@ export default function App() {
   if (route === '/magic-link/verify') return <MagicLinkVerify />;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border bg-background/80 backdrop-blur sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-2">
-              <span className="text-xl font-bold text-primary-600 tracking-tight">
-                Custom CRM
-              </span>
-            </div>
-            <div className="hidden md:flex items-center gap-1 text-sm text-muted">
-              <span>API health:</span>
-              <span
-                className={`font-medium ${
-                  loading
-                    ? 'text-muted'
-                    : error || health?.status !== 'ok'
-                    ? 'text-red-600'
-                    : 'text-emerald-600'
-                }`}
-              >
-                {status}
-              </span>
-            </div>
-          </div>
-        </div>
-      </header>
-
+    <Shell>
+      <Header
+        onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
+      />
       <div className="flex flex-1 overflow-hidden">
-        <aside className="w-64 border-r border-border bg-gray-50 flex-shrink-0 hidden md:block">
-          <nav className="p-4 space-y-1">
-            <NavLink href="/" active={route === '/'} onClick={() => navigate('/')}>
-              Dashboard
-            </NavLink>
-            <NavLink href="/leads" active={route === '/leads'} onClick={() => navigate('/leads')}>
-              Leads
-            </NavLink>
-            <NavLink href="/deals" active={route === '/deals'} onClick={() => navigate('/deals')}>
-              Deals
-            </NavLink>
-            <NavLink href="/contacts" active={route === '/contacts'} onClick={() => navigate('/contacts')}>
-              Contacts
-            </NavLink>
-            <NavLink href="/tasks" active={route === '/tasks'} onClick={() => navigate('/tasks')}>
-              Tasks
-            </NavLink>
-          </nav>
-          <div className="mt-6 p-4 border-t border-border">
-            <button
-              type="button"
-              onClick={() => {
-                localStorage.removeItem('token');
-                localStorage.removeItem('refreshToken');
-                window.location.href = '/login';
-              }}
-              className="w-full px-4 py-2 rounded-lg border border-border text-sm text-rose-600 hover:bg-rose-50 transition"
-            >
-              Sign out
-            </button>
-          </div>
-        </aside>
-
-        <main className="flex-1 overflow-y-auto p-6 sm:p-8">
+        <Sidebar
+          route={route}
+          onNavSelect={navigate}
+        />
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+        <main className="flex-1 overflow-y-auto p-6 sm:p-8 md:pl-64">
           <div className="max-w-5xl mx-auto">
             {route === '/contacts' ? (
               <Contacts />
@@ -155,8 +98,8 @@ export default function App() {
                           loading
                             ? 'text-muted'
                             : error || health?.status !== 'ok'
-                            ? 'text-red-600'
-                            : 'text-emerald-600'
+                              ? 'text-red-600'
+                              : 'text-emerald-600'
                         }`}
                       >
                         {status}
@@ -175,6 +118,6 @@ export default function App() {
           </div>
         </main>
       </div>
-    </div>
+    </Shell>
   );
 }

@@ -23,7 +23,7 @@ process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-access-secret';
 
 import { pool } from '../src/config/db.js';
-import { app } from '../src/server.js';
+import { app } from '../src/app.js';
 
 const request = supertest(app);
 

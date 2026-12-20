@@ -17,3 +17,5 @@ export const protect = asyncHandler(async (req, res, next) => {
   req.user = { id: decoded.userId, email: decoded.email };
   next();
 });
+
+export default { protect };

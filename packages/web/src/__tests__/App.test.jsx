@@ -22,9 +22,9 @@ describe('App', () => {
 
     expect(screen.getByText('Health Check')).toBeTruthy();
 
-    // status is polled from the backend and settles to 'ok' (header + panel)
+    // status is polled from the backend and settles to 'ok'
     await waitFor(() => {
-      expect(screen.getAllByText('ok').length).toBe(2);
+      expect(screen.getByText('ok')).toBeTruthy();
     });
   });
 
@@ -33,7 +33,7 @@ describe('App', () => {
 
     const links = ['Dashboard', 'Leads', 'Deals', 'Contacts', 'Tasks'];
     links.forEach((label) => {
-      expect(screen.getByRole('link', { name: label })).toBeTruthy();
+      expect(screen.getByRole('link', { name: new RegExp(label) })).toBeTruthy();
     });
   });
 });
