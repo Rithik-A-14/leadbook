@@ -572,4 +572,60 @@ describe('Multi-tenant HTTP: req.user.id scoping & 404 cross-tenant', () => {
       .send({ leadId: 'l-1' });
     assert.strictEqual(res.status, 400);
   });
+
+  it('ignores spoofed req.body.userId and id/dealId across controllers', async () => {
+    query.mockResolvedValue({ rows: [{ id: 'r-1', user_id: USER_A }], rowCount: 1 });
+
+    await request(app)
+      .post('/leads')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ name: 'Acme', userId: USER_B });
+    assert.strictEqual(lastQuery().params[0], USER_A);
+
+    await request(app)
+      .put('/leads/l-own')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ name: 'Acme2', id: 'l-victim', userId: USER_B });
+    assert.strictEqual(lastQuery().params[0], USER_A);
+    assert.strictEqual(lastQuery().params[lastQuery().params.length - 1], 'l-own');
+
+    await request(app)
+      .post('/contacts')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ name: 'Bob', userId: USER_B });
+    assert.strictEqual(lastQuery().params[0], USER_A);
+
+    await request(app)
+      .put('/contacts/c-own')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ name: 'Bob2', id: 'c-victim', userId: USER_B });
+    assert.strictEqual(lastQuery().params[0], USER_A);
+    assert.strictEqual(lastQuery().params[lastQuery().params.length - 1], 'c-own');
+
+    await request(app)
+      .post('/notes')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ lead_id: 'l-1', content: 'hi', userId: USER_B });
+    assert.strictEqual(lastQuery().params[0], USER_A);
+
+    await request(app)
+      .put('/notes/n-own')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ content: 'hi2', id: 'n-victim', userId: USER_B });
+    assert.strictEqual(lastQuery().params[0], USER_A);
+    assert.strictEqual(lastQuery().params[lastQuery().params.length - 1], 'n-own');
+
+    await request(app)
+      .put('/deals/d-own')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ stage: 'Won', dealId: 'd-victim', userId: USER_B });
+    assert.strictEqual(lastQuery().params[lastQuery().params.length - 2], 'd-own');
+    assert.strictEqual(lastQuery().params[lastQuery().params.length - 1], USER_A);
+
+    await request(app)
+      .post('/tasks')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ leadId: 'l-1', title: 'Call', userId: USER_B });
+    assert.strictEqual(lastQuery().params[0], USER_A);
+  });
 });

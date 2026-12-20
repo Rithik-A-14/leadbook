@@ -19,9 +19,9 @@ export async function createDealCtrl(req, res) {
 
 export async function updateDealCtrl(req, res) {
   const deal = await updateDeal({
+    ...req.body,
     dealId: req.params.id,
     userId: req.user.id,
-    ...req.body,
   });
   res.status(200).json(deal);
 }

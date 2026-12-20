@@ -17,7 +17,7 @@ export async function listContactsCtrl(req, res) {
 
 export async function createContactCtrl(req, res) {
   const userId = req.user.id;
-  const contact = await createContact({ userId, ...req.body });
+  const contact = await createContact({ ...req.body, userId });
   res.status(201).json(contact);
 }
 
@@ -29,7 +29,7 @@ export async function getContactCtrl(req, res) {
 
 export async function updateContactCtrl(req, res) {
   const userId = req.user.id;
-  const contact = await updateContact({ id: req.params.id, userId, ...req.body });
+  const contact = await updateContact({ ...req.body, id: req.params.id, userId });
   res.status(200).json(contact);
 }
 

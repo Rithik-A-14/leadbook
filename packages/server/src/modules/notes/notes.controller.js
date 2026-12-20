@@ -15,7 +15,7 @@ export async function listNotesCtrl(req, res) {
 
 export async function createNoteCtrl(req, res) {
   const userId = req.user.id;
-  const note = await createNote({ userId, ...req.body });
+  const note = await createNote({ ...req.body, userId });
   res.status(201).json(note);
 }
 
@@ -27,7 +27,7 @@ export async function getNoteCtrl(req, res) {
 
 export async function updateNoteCtrl(req, res) {
   const userId = req.user.id;
-  const note = await updateNote({ id: req.params.id, userId, ...req.body });
+  const note = await updateNote({ ...req.body, id: req.params.id, userId });
   res.status(200).json(note);
 }
 

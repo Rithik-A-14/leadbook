@@ -22,7 +22,7 @@ export async function listLeadsCtrl(req, res) {
 
 export async function createLeadCtrl(req, res) {
   const userId = req.user.id;
-  const lead = await createLead({ userId, ...req.body });
+  const lead = await createLead({ ...req.body, userId });
   res.status(201).json(lead);
 }
 
@@ -34,7 +34,7 @@ export async function getLeadCtrl(req, res) {
 
 export async function updateLeadCtrl(req, res) {
   const userId = req.user.id;
-  const lead = await updateLead({ id: req.params.id, userId, ...req.body });
+  const lead = await updateLead({ ...req.body, id: req.params.id, userId });
   res.status(200).json(lead);
 }
 
