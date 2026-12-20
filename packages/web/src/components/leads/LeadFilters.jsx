@@ -1,3 +1,5 @@
+import { Search } from 'lucide-react';
+
 const STAGES = [
   { value: 'new', label: 'New' },
   { value: 'contacted', label: 'Contacted' },
@@ -47,11 +49,11 @@ export default function LeadFilters({ filters, onChange }) {
     onChange({ ...filters, [key]: '', page: 1 });
 
   const chipGroup = ({ title, key, items, colorFor }) => (
-    <section className="flex items-center gap-2">
-      <span className="text-xs font-semibold text-muted uppercase tracking-wider">
+    <section className="flex flex-wrap items-center gap-2">
+      <span className="text-xs font-semibold text-muted uppercase tracking-wider shrink-0">
         {title}
       </span>
-      <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+      <div className="flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={() => clearFilter(key)}
@@ -80,37 +82,41 @@ export default function LeadFilters({ filters, onChange }) {
   );
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4 gap-3">
-      <div className="relative flex-1">
-        <span className="absolute left-3 top-2.5 text-muted text-xs">Search</span>
-        <input
-          type="search"
-          name="search"
-          value={filters.search ?? ''}
-          onChange={(e) => onChange({ ...filters, search: e.target.value, page: 1 })}
-          placeholder="Search name, email, company…"
-          className="block w-full pl-9 pr-3 py-2 text-sm rounded border border-border bg-background focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
-          aria-label="Search leads"
-        />
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted pointer-events-none" />
+          <input
+            type="search"
+            name="search"
+            value={filters.search ?? ''}
+            onChange={(e) => onChange({ ...filters, search: e.target.value, page: 1 })}
+            placeholder="Search name, email, company…"
+            className="block w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-background focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+            aria-label="Search leads"
+          />
+        </div>
+
+        {(
+          filters.stage || filters.priority || filters.source || filters.search
+        ) && (
+          <button
+            type="button"
+            onClick={() =>
+              onChange({ stage: '', priority: '', source: '', search: '', page: 1 })
+            }
+            className="self-start sm:self-auto flex items-center gap-1 px-2.5 py-1.5 text-xs rounded border border-border bg-gray-50 text-gray-600 hover:bg-gray-100"
+          >
+            Clear filters
+          </button>
+        )}
       </div>
 
-      {chipGroup({ title: 'Stage', key: 'stage', items: STAGES, colorFor: (v) => stageColors[v] ?? 'bg-gray-100 text-gray-800' })}
-      {chipGroup({ title: 'Priority', key: 'priority', items: PRIORITIES, colorFor: (v) => priorityColors[v] ?? 'bg-gray-100 text-gray-800' })}
-      {chipGroup({ title: 'Source', key: 'source', items: SOURCES, colorFor: () => 'bg-gray-100 text-gray-800' })}
-
-      {(
-        filters.stage || filters.priority || filters.source || filters.search
-      ) && (
-        <button
-          type="button"
-          onClick={() =>
-            onChange({ stage: '', priority: '', source: '', search: '', page: 1 })
-          }
-          className="flex items-center gap-1 px-2 py-1 text-xs rounded border border-border bg-gray-50 text-gray-600 hover:bg-gray-100"
-        >
-          Clear filters
-        </button>
-      )}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        {chipGroup({ title: 'Stage', key: 'stage', items: STAGES, colorFor: (v) => stageColors[v] ?? 'bg-gray-100 text-gray-800' })}
+        {chipGroup({ title: 'Priority', key: 'priority', items: PRIORITIES, colorFor: (v) => priorityColors[v] ?? 'bg-gray-100 text-gray-800' })}
+        {chipGroup({ title: 'Source', key: 'source', items: SOURCES, colorFor: () => 'bg-gray-100 text-gray-800' })}
+      </div>
     </div>
   );
 }

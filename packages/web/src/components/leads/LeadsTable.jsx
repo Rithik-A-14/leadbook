@@ -44,7 +44,7 @@ export default function LeadsTable({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-background shadow-sm overflow-hidden">
+    <div className="rounded-xl border border-border bg-background shadow-sm overflow-x-auto">
       <table className="w-full text-sm text-left border-collapse">
         <thead className="bg-gray-50 border-b border-border">
           <tr>
@@ -59,9 +59,14 @@ export default function LeadsTable({
             {COLUMNS.map((col) => (
               <th
                 key={col.key}
-                className="px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider cursor-pointer select-none hover:bg-gray-100"
+                className="px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider cursor-pointer select-none hover:bg-gray-100 whitespace-nowrap"
                 onClick={() => col.sortable && onSortChange(col.key)}
                 scope="col"
+                aria-sort={
+                  sort.column === col.key
+                    ? sort.direction === 'asc' ? 'ascending' : 'descending'
+                    : 'none'
+                }
               >
                 {col.label}{sortIcon(col.key)}
               </th>
@@ -76,7 +81,7 @@ export default function LeadsTable({
               className="hover:bg-gray-50 cursor-pointer group"
               onClick={() => onOpenDrawer(lead)}
             >
-              <td className="px-4 py-3">
+              <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                 <input
                   type="checkbox"
                   checked={isSelected(lead.id)}
@@ -113,7 +118,7 @@ export default function LeadsTable({
               <td className="px-4 py-3 text-muted text-xs">
                 {new Date(lead.createdAt).toLocaleDateString()}
               </td>
-              <td className="px-4 py-3 text-right">
+              <td className="px-4 py-3 text-right whitespace-nowrap">
                 <button
                   type="button"
                   onClick={(e) => {

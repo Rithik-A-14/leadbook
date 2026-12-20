@@ -42,7 +42,12 @@ export default function Tasks() {
   const today = new Date().toISOString().slice(0, 10);
 
   const overdue = tasks.filter((t) => !t.completed && t.due_date && t.due_date < today);
-  const pending = tasks.filter((t) => !t.completed && t.due_date && t.due_date > today);
+  const inProgress = tasks.filter(
+    (t) => !t.completed && t.status === 'in_progress' && (!t.due_date || t.due_date >= today)
+  );
+  const pending = tasks.filter(
+    (t) => !t.completed && t.status !== 'in_progress' && (!t.due_date || t.due_date >= today)
+  );
   const completed = tasks.filter((t) => t.completed);
 
   const handleToggle = async (task) => {
@@ -84,7 +89,7 @@ export default function Tasks() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
+      <div role="status" className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
         <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
         <span>Loading tasks…</span>
       </div>
@@ -93,7 +98,7 @@ export default function Tasks() {
 
   if (error) {
     return (
-      <div className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
+      <div role="alert" className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
         <p className="text-rose-800">{error}</p>
         <button
           type="button"
@@ -115,25 +120,27 @@ export default function Tasks() {
           <h1 className="text-2xl font-bold tracking-tight">Follow-up Tasks</h1>
           <p className="text-muted">Track tasks with due dates, overdue detection, and completion progress.</p>
         </div>
-        <form onSubmit={handleCreate} className="flex gap-2">
+        <form onSubmit={handleCreate} className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
           <input
             type="text"
+            aria-label="New task title"
             placeholder="New task title…"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500 flex-1"
+            className="px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500 flex-1 min-w-0"
           />
           <input
             type="date"
+            aria-label="Task due date"
             value={newDueDate}
             onChange={(e) => setNewDueDate(e.target.value)}
             className="px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 transition"
+            className="inline-flex items-center justify-center gap-2 shrink-0 px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 transition"
           >
-            <Plus size={16} className="mr-2" /> Add
+            <Plus size={16} /> Add
           </button>
         </form>
       </div>
@@ -144,18 +151,18 @@ export default function Tasks() {
           <span className="text-sm font-medium text-primary-600">{progress}%</span>
         </div>
         <TaskProgressBar progress={progress} />
-        <div className="flex justify-between text-xs text-muted mt-2">
+        <div className="flex flex-wrap justify-between gap-2 text-xs text-muted mt-2">
           <span>{stats?.completed_count ?? 0} / {stats?.total ?? 0} completed</span>
           <span>{stats?.overdue_count ?? 0} overdue · {stats?.today_count ?? 0} due today</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {STATUS_GROUPS.map((group) => {
           const groupTasks =
             group.id === 'overdue' ? overdue :
             group.id === 'pending' ? pending :
-            group.id === 'in_progress' ? pending.filter((t) => t.status === 'in_progress') :
+            group.id === 'in_progress' ? inProgress :
             completed;
           return (
             <TaskGroup key={group.id} group={group} tasks={groupTasks} today={today} onToggle={handleToggle} onDelete={handleDelete} />

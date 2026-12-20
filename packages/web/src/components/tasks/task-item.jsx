@@ -11,6 +11,7 @@ export default function TaskItem({ task, today, onToggle, onDelete }) {
         type="checkbox"
         checked={task.completed}
         onChange={() => onToggle(task)}
+        aria-label={`Mark "${task.title}" as ${task.completed ? 'incomplete' : 'complete'}`}
         className="mt-1 text-primary-600"
       />
       <div className="flex-1 min-w-0">

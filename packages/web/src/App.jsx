@@ -34,21 +34,25 @@ export default function App() {
   return (
     <Shell>
       <Header
-        onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
+        menuOpen={sidebarOpen}
+        onMenuToggle={() => setSidebarOpen((open) => !open)}
       />
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 min-h-0 overflow-hidden">
         <Sidebar
           route={route}
           onNavSelect={navigate}
+          isOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
         />
         {sidebarOpen && (
           <div
             className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
             onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
           />
         )}
-        <main className="flex-1 overflow-y-auto p-6 sm:p-8 md:pl-64">
-          <div className="max-w-5xl mx-auto">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 min-w-0">
+          <div className="max-w-7xl mx-auto">
             {route === '/contacts' ? (
               <Contacts />
             ) : route === '/leads' ? (

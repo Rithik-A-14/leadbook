@@ -6,7 +6,7 @@ export default function DealCard({ deal }) {
         <span className="text-xs text-muted">${Number(deal.value || 0).toLocaleString()}</span>
       </div>
       <div className="text-sm font-medium text-foreground truncate">{deal.lead_id}</div>
-      <div className="text-xs text-muted mt-1">ID: {deal.id.slice(0, 8)}…</div>
+      <div className="text-xs text-muted mt-1">ID: {String(deal.id ?? '').slice(0, 8)}…</div>
     </div>
   );
 }
