@@ -6,8 +6,8 @@
   --color-primary-200: #fde68a;
   --color-primary-400: #fbbf24;
   --color-primary-500: #f59e0b;
-  --color-primary-600: #d97706;
-  --color-primary-700: #b45309;
+  --color-primary-600: #b45309;
+  --color-primary-700: #92400e;
   --color-primary-800: #92400e;
   --color-primary-900: #78350f;
   --color-primary: var(--accent);
@@ -29,8 +29,8 @@ html.light {
   --border-color: #e5e2dc;
   --text-primary: #14161a;
   --text-muted: #5c6370;
-  --accent: #d97706;
-  --accent-hover: #b45309;
+  --accent: #b45309;
+  --accent-hover: #92400e;
   --accent-contrast: #ffffff;
 }
 

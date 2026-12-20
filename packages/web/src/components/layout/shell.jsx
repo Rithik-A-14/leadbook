@@ -93,7 +93,7 @@ export const Sidebar = ({ route, onNavSelect, isOpen = false, onClose }) => {
                   e.preventDefault();
                   onNavSelect(item.href);
                 }}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+                className={`min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 ${
                   isActive
                     ? 'bg-primary-500/15 text-foreground font-medium border border-primary-500/30'
                     : 'text-muted hover:text-foreground hover:bg-surface-subtle'
@@ -113,7 +113,7 @@ export const Sidebar = ({ route, onNavSelect, isOpen = false, onClose }) => {
             localStorage.removeItem('refreshToken');
             window.location.href = '/login';
           }}
-          className="w-full px-4 py-2 rounded-lg border border-border text-sm text-rose-600 hover:bg-rose-50 transition focus:outline-none focus:ring-2 focus:ring-rose-500"
+          className="w-full min-h-[44px] px-4 py-2 rounded-lg border border-border text-sm text-rose-600 hover:bg-rose-500/10 transition focus:outline-none focus:ring-2 focus:ring-rose-500"
         >
           Sign out
         </button>

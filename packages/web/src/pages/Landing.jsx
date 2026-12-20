@@ -221,17 +221,17 @@ export default function Landing() {
       <footer className="border-t border-border bg-surface">
         <div className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <BrandMark label="Leadbook" size={20} className="text-sm" />
-          <div className="flex flex-wrap items-center gap-6 text-sm text-muted">
-            <a href="/" className="hover:text-foreground transition-colors">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
+            <a href="/" className="min-h-[44px] inline-flex items-center px-1 hover:text-foreground transition-colors">
               Dashboard
             </a>
-            <a href="/leads" className="hover:text-foreground transition-colors">
+            <a href="/leads" className="min-h-[44px] inline-flex items-center px-1 hover:text-foreground transition-colors">
               Leads
             </a>
-            <a href="/deals" className="hover:text-foreground transition-colors">
+            <a href="/deals" className="min-h-[44px] inline-flex items-center px-1 hover:text-foreground transition-colors">
               Pipeline
             </a>
-            <a href="/login" className="hover:text-foreground transition-colors">
+            <a href="/login" className="min-h-[44px] inline-flex items-center px-1 hover:text-foreground transition-colors">
               Sign in
             </a>
           </div>

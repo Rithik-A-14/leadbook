@@ -8,7 +8,9 @@ export default function Login() {
   const [mode, setMode] = useState('password'); // 'password' | 'magic'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [magicEmail, setMagicEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const [magicLoading, setMagicLoading] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [sent, setSent] = useState(false);
@@ -50,16 +52,16 @@ export default function Login() {
   const handleMagicLink = async (e) => {
     e.preventDefault();
     setError(null);
-    setLoading(true);
+    setMagicLoading(true);
     try {
-      await authApi.requestMagicLink(email);
-      setSentEmail(email);
+      await authApi.requestMagicLink(magicEmail);
+      setSentEmail(magicEmail);
       setSent(true);
-      setEmail('');
+      setMagicEmail('');
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Failed to send magic link');
     } finally {
-      setLoading(false);
+      setMagicLoading(false);
     }
   };
 
@@ -68,15 +70,14 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 sm:p-6 relative">
+    <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 sm:p-6 relative">
       <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
         <ThemeToggle />
       </div>
       <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <div className="flex flex-col items-center text-center gap-2">
           <BrandMark label="Leadbook" size={32} className="text-xl" />
-          <h1 className="sr-only">Leadbook</h1>
-          <p className="text-sm text-muted">Sign in to your personal ledger</p>
+          <h1 className="text-base font-medium text-foreground">Sign in to your personal ledger</h1>
         </div>
 
         {!sent ? (
@@ -116,7 +117,7 @@ export default function Login() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 disabled:opacity-60 transition"
+                    className="w-full min-h-[44px] px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-hover)] disabled:opacity-60 transition"
                   >
                     {loading ? 'Signing in…' : 'Sign in'}
                   </button>
@@ -171,18 +172,18 @@ export default function Login() {
                         id="magic-email"
                         type="email"
                         required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        value={magicEmail}
+                        onChange={(e) => setMagicEmail(e.target.value)}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
                         placeholder="you@company.com"
                       />
                     </div>
                     <button
                       type="submit"
-                      disabled={loading}
-                      className="w-full px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 disabled:opacity-60 transition"
+                      disabled={magicLoading}
+                      className="w-full min-h-[44px] px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-hover)] disabled:opacity-60 transition"
                     >
-                      {loading ? 'Sending…' : 'Send magic link'}
+                      {magicLoading ? 'Sending…' : 'Send magic link'}
                     </button>
                   </form>
                 </div>
@@ -224,9 +225,9 @@ export default function Login() {
                         id="magic-email"
                         type="email"
                         required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        value={magicEmail}
+                        onChange={(e) => setMagicEmail(e.target.value)}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
                         placeholder="you@company.com"
                       />
                     </div>
@@ -235,10 +236,10 @@ export default function Login() {
                     )}
                     <button
                       type="submit"
-                      disabled={loading}
-                      className="w-full px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 disabled:opacity-60 transition"
+                      disabled={magicLoading}
+                      className="w-full min-h-[44px] px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-hover)] disabled:opacity-60 transition"
                     >
-                      {loading ? 'Sending…' : 'Send magic link'}
+                      {magicLoading ? 'Sending…' : 'Send magic link'}
                     </button>
                   </form>
                 )}
@@ -263,6 +264,6 @@ export default function Login() {
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

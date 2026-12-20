@@ -121,7 +121,7 @@ export default function Tasks() {
   const progress = stats?.progress ?? 0;
 
   return (
-    <div className="max-w-5xl mx-auto pb-10">
+    <div className="w-full pb-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Follow-up Tasks</h1>
@@ -134,18 +134,18 @@ export default function Tasks() {
             placeholder="New task title…"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500 flex-1 min-w-0"
+            className="min-h-[44px] px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500 flex-1 min-w-0"
           />
           <input
             type="date"
             aria-label="Task due date"
             value={newDueDate}
             onChange={(e) => setNewDueDate(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="min-h-[44px] px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 shrink-0 px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 transition"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 shrink-0 px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-hover)] transition"
           >
             <Plus size={16} /> Add
           </button>
@@ -164,7 +164,7 @@ export default function Tasks() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {STATUS_GROUPS.map((group) => {
           const groupTasks =
             group.id === 'overdue' ? overdue :
