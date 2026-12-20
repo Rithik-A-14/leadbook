@@ -66,6 +66,12 @@ No feature is complete until `build`, `lint`, and `test` pass via `shell`. Pause
 - Prefer explicit over implicit; readable over clever.
 - One change per PR; no bundled unrelated refactors.
 
+## Agent Orchestration
+
+- Single source of truth: [.agents/ORCHESTRATION.md](.agents/ORCHESTRATION.md)
+- Core team roles: `.agents/agents/team/` (orchestrator, product-interviewer, architect, feature-coder, qa-tester, code-reviewer, devops-deployer)
+- Specialist ECC agents: `.agents/agents/*.md`
+
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 

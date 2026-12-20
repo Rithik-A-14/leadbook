@@ -32,11 +32,6 @@ Thumbs.db
 coverage/
 *.log
 
-# Cloned external MCP/skill repos (source checkouts, not project code)
-.opencode/claude-mem/
-.opencode/magic-mcp/
-.opencode/strix/
-
 # Local AI agent / tooling state
 .claude/
 CLAUDE.md
