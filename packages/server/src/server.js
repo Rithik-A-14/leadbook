@@ -8,6 +8,12 @@ import { pool } from './config/db.js';
 import errorHandler from './middleware/errorHandler.js';
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import oauthRoutes from './routes/oauth.routes.js';
+import magiclinkRoutes from './routes/magiclink.routes.js';
+import leadsRoutes from './routes/leads.routes.js';
+import contactsRoutes from './routes/contacts.routes.js';
+import dealsRoutes from './routes/deals.routes.js';
+import taskRoutes from './routes/tasks.routes.js';
 
 dotenv.config();
 
@@ -19,6 +25,12 @@ app.use(express.json());
 
 app.use('/', healthRoutes);
 app.use('/auth', authRoutes);
+app.use('/auth', oauthRoutes);
+app.use('/auth', magiclinkRoutes);
+app.use('/leads', leadsRoutes);
+app.use('/contacts', contactsRoutes);
+app.use('/tasks', taskRoutes);
+app.use('/deals', dealsRoutes);
 
 // 404 handler
 app.use((_req, res) => {

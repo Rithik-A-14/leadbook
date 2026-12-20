@@ -1,0 +1,290 @@
+import { useState, useCallback, useEffect } from 'react';
+import { leadsApi } from '../api/leads';
+import LeadFilters from '../components/LeadFilters';
+import LeadsTable from '../components/LeadsTable';
+import LeadsCardView from '../components/LeadsCardView';
+import LeadCsvExport from '../components/LeadCsvExport';
+import LeadForm from '../components/LeadForm';
+
+const DEFAULT_FILTERS = { stage: '', priority: '', source: '', search: '', page: 1 };
+const DEFAULT_SORT = { column: 'createdAt', direction: 'desc' };
+const LIMIT = 20;
+
+const normalizeLead = (lead) => ({
+  id: lead.id,
+  name: lead.name,
+  email: lead.email,
+  phone: lead.phone || '',
+  company: lead.company || '',
+  stage: lead.stage || 'new',
+  priority: lead.priority || 'medium',
+  source: lead.source || 'website',
+  value: lead.value,
+  expectedCloseDate: lead.expectedCloseDate || '',
+  notes: lead.notes || '',
+  createdAt: lead.createdAt || new Date().toISOString(),
+});
+
+const normalizeResponse = (data) => {
+  if (Array.isArray(data)) return { leads: data.map(normalizeLead), total: data.length };
+  const leads = (data.data || []).map(normalizeLead);
+  const total = data.meta?.total ?? data.total ?? leads.length;
+  return { leads, total };
+};
+
+export default function Leads() {
+  const [leads, setLeads] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [filters, setFilters] = useState({ ...DEFAULT_FILTERS });
+  const [sort, setSort] = useState({ ...DEFAULT_SORT });
+  const [view, setView] = useState('table');
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+
+  const buildParams = useCallback(() => ({
+    stage: filters.stage,
+    priority: filters.priority,
+    source: filters.source,
+    search: filters.search,
+    sort: sort.column,
+    order: sort.direction,
+    page: filters.page,
+    limit: LIMIT,
+  }), [filters, sort]);
+
+  const fetchLeads = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await leadsApi.list(buildParams());
+      const { leads: items, total: count } = normalizeResponse(res.data);
+      setLeads(items);
+      setTotal(count);
+    } catch (err) {
+      setError(err.message || 'Failed to load leads.');
+      setLeads([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [buildParams]);
+
+  useEffect(() => {
+    fetchLeads();
+  }, [fetchLeads]);
+
+  const handleFiltersChange = (next) => {
+    setFilters({ ...next });
+  };
+
+  const handleSortChange = (column) => {
+    if (sort.column === column) {
+      setSort({ column, direction: sort.direction === 'asc' ? 'desc' : 'asc' });
+    } else {
+      setSort({ column, direction: 'asc' });
+    }
+  };
+
+  const toggleSelection = (id) => {
+    const next = new Set(selectedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedIds(next);
+  };
+
+  const toggleSelectAll = (checked) => {
+    setSelectedIds(checked ? new Set(leads.map((l) => l.id)) : new Set());
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this lead?')) return;
+    try {
+      await leadsApi.remove(id);
+      await fetchLeads();
+      setSelectedIds(new Set());
+    } catch (err) {
+      window.alert(err.message || 'Delete failed.');
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = [...selectedIds];
+    if (!ids.length || !window.confirm(`Delete ${ids.length} selected leads?`)) return;
+    try {
+      await leadsApi.bulkDelete(ids);
+      await fetchLeads();
+      setSelectedIds(new Set());
+    } catch (err) {
+      window.alert(err.message || 'Bulk delete failed.');
+    }
+  };
+
+  const handleSave = async (data) => {
+    if (editing) {
+      await leadsApi.update(editing.id, data);
+    } else {
+      await leadsApi.create(data);
+    }
+    setEditing(null);
+    await fetchLeads();
+  };
+
+  const canDelete = selectedIds.size > 0;
+
+  const exportParams = {
+    stage: filters.stage,
+    priority: filters.priority,
+    source: filters.source,
+    search: filters.search,
+    sort: sort.column,
+    order: sort.direction,
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto pb-10">
+      {/* Header + actions */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Leads</h1>
+          <p className="text-muted">
+            {total} lead{total !== 1 ? 's' : ''} across all stages
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(null);
+              setFormOpen(true);
+            }}
+            className="flex items-center gap-2 px-3 py-1.5 text-sm rounded border border-border bg-background hover:bg-gray-50"
+          >
+            Add lead
+          </button>
+          {canDelete && (
+            <button
+              type="button"
+              onClick={handleBulkDelete}
+              className="px-3 py-1.5 text-sm rounded border border-rose-200 text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+              disabled={!canDelete}
+            >
+              Delete selected ({selectedIds.size})
+            </button>
+          )}
+          <LeadCsvExport params={exportParams} />
+        </div>
+      </div>
+
+      {/* Filters + search */}
+      <LeadFilters filters={filters} onChange={handleFiltersChange} />
+
+      {/* Toolbar: view toggle + selection summary */}
+      <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border pt-3">
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-background p-1">
+          {['table', 'card'].map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setView(v)}
+              className={`px-3 py-1.5 text-sm rounded-md transition ${
+                view === v
+                  ? 'bg-primary-100 text-primary-900 shadow-sm'
+                  : 'text-gray-600 hover:bg-gray-100'
+              }`}
+              aria-pressed={view === v}
+            >
+              {v === 'table' ? 'Table' : 'Cards'}
+            </button>
+          ))}
+        </div>
+        {selectedIds.size > 0 && (
+          <span className="text-sm text-muted">
+            {selectedIds.size} lead{selectedIds.size !== 1 ? 's' : ''} selected
+          </span>
+        )}
+      </div>
+
+      {/* Views */}
+      {loading ? (
+        <div className="mt-10 py-10 flex flex-col items-center justify-center gap-3 text-muted">
+          <span className="flex items-center gap-2">Loading leads…</span>
+        </div>
+      ) : (
+        <div className="mt-4">
+          {view === 'table' ? (
+            <LeadsTable
+              leads={leads}
+              sort={sort}
+              onSortChange={handleSortChange}
+              selectedIds={selectedIds}
+              onSelectToggle={toggleSelection}
+              onSelectAll={toggleSelectAll}
+              onEdit={(lead) => {
+                setEditing(lead);
+                setFormOpen(true);
+              }}
+              onDelete={handleDelete}
+            />
+          ) : (
+            <LeadsCardView
+              leads={leads}
+              selectedIds={selectedIds}
+              onSelectToggle={toggleSelection}
+              onEdit={(lead) => {
+                setEditing(lead);
+                setFormOpen(true);
+              }}
+              onDelete={handleDelete}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Empty state */}
+      {leads.length === 0 && !error && !loading && (
+        <div className="mt-8 flex flex-col items-center justify-center py-12 text-center text-muted">
+          <p>No leads found.</p>{' '}
+          {(
+            filters.stage || filters.priority || filters.source || filters.search
+          ) && (
+            <button
+              type="button"
+              onClick={() =>
+                setFilters({ stage: '', priority: '', source: '', search: '', page: 1 })
+              }
+              className="mt-3 text-sm text-primary-600 hover:text-primary-800 underline"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Error state */}
+      {error && !loading && (
+        <div className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
+          <p className="text-rose-800">{error}</p>
+          <button
+            type="button"
+            onClick={fetchLeads}
+            className="mt-3 text-sm text-primary-600 hover:text-primary-800 underline"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Add/Edit form modal */}
+      <LeadForm
+        open={formOpen}
+        lead={editing}
+        onClose={() => { setFormOpen(false); setEditing(null); }}
+        onSave={handleSave}
+      />
+    </div>
+  );
+}

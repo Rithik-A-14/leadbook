@@ -1,0 +1,252 @@
+import { useState } from 'react';
+import { Github, MailIcon } from 'lucide-react';
+import { authApi } from '../api/auth';
+
+export default function Login() {
+  const [mode, setMode] = useState('password'); // 'password' | 'magic'
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [sent, setSent] = useState(false);
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      await authApi.register({ email, password });
+      setError(null);
+      setPassword('');
+      window.alert('Account created. Please log in.');
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Registration failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await authApi.login({ email, password });
+      localStorage.setItem('token', res.data.accessToken);
+      localStorage.setItem('refreshToken', res.data.refreshToken);
+      window.location.href = '/';
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Invalid email or password');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleMagicLink = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      await authApi.requestMagicLink(email);
+      setSent(true);
+      setEmail('');
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Failed to send magic link');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOAuth = (provider) => {
+    window.location.href = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/auth/oauth/${provider}`;
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="w-full max-w-md space-y-6 p-8">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Custom CRM</h1>
+          <p className="text-muted mt-1">Sign in to your account</p>
+        </div>
+
+        {!sent ? (
+          <>
+            {mode === 'password' ? (
+              <>
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-1">Email</label>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      placeholder="you@company.com"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-1">Password</label>
+                    <input
+                      type="password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    />
+                  </div>
+                  {error && (
+                    <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg">{error}</p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 disabled:opacity-60 transition"
+                  >
+                    {loading ? 'Signing in…' : 'Sign in'}
+                  </button>
+                </form>
+
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-border"></span>
+                  </div>
+                  <span className="relative px-4 text-xs font-semibold text-muted uppercase">
+                    Or continue with
+                  </span>
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleOAuth('google')}
+                    className="flex-1 px-4 py-2 rounded-lg border border-border bg-background text-sm hover:bg-gray-50 transition"
+                    aria-label="Sign in with Google"
+                  >
+                    <span className="flex items-center justify-center gap-2">
+                      <span className="text-xs">G</span>
+                      Google
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOAuth('github')}
+                    className="flex-1 px-4 py-2 rounded-lg border border-border bg-background text-sm hover:bg-gray-50 transition"
+                    aria-label="Sign in with GitHub"
+                  >
+                    <Github size={16} /> GitHub
+                  </button>
+                </div>
+
+                <p className="text-center text-sm text-muted">
+                  Don&apos;t have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={handleRegister}
+                    className="text-primary-600 hover:text-primary-800 underline font-medium"
+                  >
+                    Create account
+                  </button>
+                </p>
+
+                <div className="mt-6 border-t border-border pt-4">
+                  <p className="text-sm text-muted mb-3">Or sign in with a magic link</p>
+                  <form onSubmit={handleMagicLink} className="space-y-3">
+                    <div>
+                      <label className="block text-sm font-medium text-foreground mb-1">Email</label>
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        placeholder="you@company.com"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 disabled:opacity-60 transition"
+                    >
+                      {loading ? 'Sending…' : 'Send magic link'}
+                    </button>
+                  </form>
+                </div>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMode('password')}
+                  className="text-sm text-muted hover:text-primary-600 underline"
+                >
+                  ← Back to password sign-in
+                </button>
+                <div className="text-center">
+                  <MailIcon size={32} className="mx-auto text-primary-400 mb-3" />
+                  <h2 className="text-lg font-semibold text-foreground">Magic Link</h2>
+                  <p className="text-muted mb-6">
+                    Enter your email and we’ll send you a one-time sign-in link.
+                  </p>
+                </div>
+                {sent ? (
+                  <div className="text-center">
+                    <p className="text-emerald-600 text-sm font-medium mb-4">
+                      Magic link sent to {email}. Check your inbox.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setMode('password')}
+                      className="text-sm text-primary-600 hover:text-primary-800 underline"
+                    >
+                      Back to sign in
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleMagicLink} className="space-y-3">
+                    <div>
+                      <label className="block text-sm font-medium text-foreground mb-1">Email</label>
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        placeholder="you@company.com"
+                      />
+                    </div>
+                    {error && (
+                      <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg">{error}</p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 disabled:opacity-60 transition"
+                    >
+                      {loading ? 'Sending…' : 'Send magic link'}
+                    </button>
+                  </form>
+                )}
+              </>
+            )}
+          </>
+        ) : (
+          <div className="text-center">
+            <h2 className="text-lg font-semibold text-foreground">Check your email</h2>
+            <p className="text-muted mb-6">A magic link has been sent to {email}.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSent(false);
+                setMode('password');
+              }}
+              className="text-sm text-primary-600 hover:text-primary-800 underline"
+            >
+              Back to sign in
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
