@@ -6,6 +6,32 @@ import { config } from '../../config/env.js';
 
 const ACCESS_EXPIRY = config.jwtAccessExpiry || '15m';
 const REFRESH_EXPIRY = config.jwtRefreshExpiry || '7d';
+const MIN_PASSWORD_BYTES = 8;
+const MAX_PASSWORD_BYTES = 72;
+
+export function normalizeEmail(email) {
+  if (typeof email !== 'string') {
+    throw new AppError('Email is required', 400);
+  }
+  const normalized = email.trim().toLowerCase().normalize('NFC');
+  if (!normalized) {
+    throw new AppError('Email is required', 400);
+  }
+  return normalized;
+}
+
+export function validatePassword(password, label = 'Password') {
+  if (typeof password !== 'string') {
+    throw new AppError(`${label} is required`, 400);
+  }
+  const byteLength = Buffer.byteLength(password, 'utf8');
+  if (byteLength < MIN_PASSWORD_BYTES) {
+    throw new AppError(`${label} must be at least ${MIN_PASSWORD_BYTES} bytes`, 400);
+  }
+  if (byteLength > MAX_PASSWORD_BYTES) {
+    throw new AppError(`${label} must be at most ${MAX_PASSWORD_BYTES} bytes`, 400);
+  }
+}
 
 function signTokens(userId) {
   const accessToken = jwt.sign({ userId }, config.jwtSecret, { expiresIn: ACCESS_EXPIRY });
@@ -14,7 +40,10 @@ function signTokens(userId) {
 }
 
 export async function register({ email, password }) {
-  const existing = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
+  const normalizedEmail = normalizeEmail(email);
+  validatePassword(password, 'Password');
+
+  const existing = await pool.query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
   if (existing.rowCount > 0) {
     throw new AppError('Email already registered', 409);
   }
@@ -22,7 +51,7 @@ export async function register({ email, password }) {
   const passwordHash = await bcrypt.hash(password, config.bcryptSaltRounds);
   const result = await pool.query(
     'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email, created_at',
-    [email, passwordHash]
+    [normalizedEmail, passwordHash]
   );
 
   const user = result.rows[0];
@@ -31,9 +60,11 @@ export async function register({ email, password }) {
 }
 
 export async function login({ email, password }) {
+  const normalizedEmail = normalizeEmail(email);
+
   const result = await pool.query(
     'SELECT id, email, password_hash FROM users WHERE email = $1',
-    [email]
+    [normalizedEmail]
   );
   const user = result.rows[0];
   if (!user) {
@@ -79,9 +110,7 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
   if (!currentPassword || !newPassword) {
     throw new AppError('Current and new password are required', 400);
   }
-  if (newPassword.length < 8) {
-    throw new AppError('New password must be at least 8 characters', 400);
-  }
+  validatePassword(newPassword, 'New password');
   const result = await pool.query(
     'SELECT id, password_hash FROM users WHERE id = $1',
     [userId]
@@ -99,4 +128,12 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
   return { ok: true };
 }
 
-export default { register, login, getProfile, updateProfile, changePassword };
+export async function deleteAccount(userId) {
+  const result = await pool.query('DELETE FROM users WHERE id = $1', [userId]);
+  if (result.rowCount === 0) {
+    throw new AppError('User not found', 404);
+  }
+  return { ok: true };
+}
+
+export default { register, login, getProfile, updateProfile, changePassword, deleteAccount };

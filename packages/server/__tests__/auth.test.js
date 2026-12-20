@@ -20,6 +20,7 @@ vi.mock('bcryptjs', () => {
 
 import { pool } from '../src/config/db.js';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import config from '../src/config/env.js';
 import { app } from '../src/app.js';
 
@@ -133,5 +134,115 @@ describe('POST /auth/login', () => {
     assert.strictEqual(res.statusCode, 401);
     assert.strictEqual(res.body.error, 'Invalid credentials');
     assert.strictEqual(bcrypt.compare.mock.calls.length, 0);
+  });
+
+  it('normalizes email (trim, lowercase, NFC) on login', async () => {
+    pool.query.mockResolvedValueOnce({
+      rows: [{ id: 'user-1', email: 'café@example.com', password_hash: 'hashed_password' }],
+      rowCount: 1,
+    });
+    bcrypt.compare.mockResolvedValue(true);
+
+    // NFD form of 'é' is 'e\u0301'
+    const res = await request
+      .post('/auth/login')
+      .send({ email: '  Cafe\u0301@EXAMPLE.COM  ', password: 'Password123' });
+
+    assert.strictEqual(res.statusCode, 200);
+    assert.deepStrictEqual(pool.query.mock.calls[0][1], ['café@example.com']);
+  });
+});
+
+describe('auth hardening (normalization, password bounds, delete account)', () => {
+  it('normalizes email (trim, lowercase, NFC) on register', async () => {
+    bcrypt.hash.mockResolvedValue('hashed_password');
+    pool.query
+      .mockResolvedValueOnce({ rows: [], rowCount: 0 })
+      .mockResolvedValueOnce({
+        rows: [{ id: 'user-1', email: 'café@example.com', created_at: '2026-01-01T00:00:00Z' }],
+        rowCount: 1,
+      });
+
+    const res = await request
+      .post('/auth/register')
+      .send({ email: '  Cafe\u0301@EXAMPLE.COM  ', password: 'Password123' });
+
+    assert.strictEqual(res.statusCode, 201);
+    assert.deepStrictEqual(pool.query.mock.calls[0][1], ['café@example.com']);
+    assert.deepStrictEqual(pool.query.mock.calls[1][1], ['café@example.com', 'hashed_password']);
+  });
+
+  it('rejects passwords shorter than 8 bytes on register', async () => {
+    const res = await request
+      .post('/auth/register')
+      .send({ email: 'short@example.com', password: 'short' });
+
+    assert.strictEqual(res.statusCode, 400);
+    assert.strictEqual(pool.query.mock.calls.length, 0);
+  });
+
+  it('rejects passwords longer than 72 UTF-8 bytes on register (including multi-byte chars)', async () => {
+    const tooLongAscii = 'a'.repeat(73);
+    const resAscii = await request
+      .post('/auth/register')
+      .send({ email: 'long@example.com', password: tooLongAscii });
+    assert.strictEqual(resAscii.statusCode, 400);
+
+    // 19 4-byte emojis = 76 UTF-8 bytes even though .length is 38
+    const tooLongUtf8 = '😀'.repeat(19);
+    const resUtf8 = await request
+      .post('/auth/register')
+      .send({ email: 'emoji@example.com', password: tooLongUtf8 });
+    assert.strictEqual(resUtf8.statusCode, 400);
+    assert.strictEqual(pool.query.mock.calls.length, 0);
+  });
+
+  it('rejects newPassword outside 8..72 UTF-8 bytes on change-password', async () => {
+    const token = jwt.sign({ userId: 'user-1' }, config.jwtSecret, { expiresIn: '15m' });
+
+    const resShort = await request
+      .post('/auth/change-password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ currentPassword: 'OldPassword1', newPassword: 'short' });
+    assert.strictEqual(resShort.statusCode, 400);
+
+    const resLong = await request
+      .post('/auth/change-password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ currentPassword: 'OldPassword1', newPassword: 'x'.repeat(73) });
+    assert.strictEqual(resLong.statusCode, 400);
+    assert.strictEqual(pool.query.mock.calls.length, 0);
+  });
+
+  it('DELETE /auth/account requires authentication', async () => {
+    const res = await request.delete('/auth/account');
+    assert.strictEqual(res.statusCode, 401);
+    assert.strictEqual(pool.query.mock.calls.length, 0);
+  });
+
+  it('DELETE /auth/account deletes only the authenticated user with a parameterized query', async () => {
+    const token = jwt.sign({ userId: 'user-42' }, config.jwtSecret, { expiresIn: '15m' });
+    pool.query.mockResolvedValueOnce({ rows: [], rowCount: 1 });
+
+    const res = await request
+      .delete('/auth/account')
+      .set('Authorization', `Bearer ${token}`);
+
+    assert.strictEqual(res.statusCode, 200);
+    assert.deepStrictEqual(res.body, { ok: true });
+    assert.strictEqual(pool.query.mock.calls.length, 1);
+    assert.strictEqual(pool.query.mock.calls[0][0], 'DELETE FROM users WHERE id = $1');
+    assert.deepStrictEqual(pool.query.mock.calls[0][1], ['user-42']);
+  });
+
+  it('DELETE /auth/account returns 404 when user does not exist', async () => {
+    const token = jwt.sign({ userId: 'missing-user' }, config.jwtSecret, { expiresIn: '15m' });
+    pool.query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+
+    const res = await request
+      .delete('/auth/account')
+      .set('Authorization', `Bearer ${token}`);
+
+    assert.strictEqual(res.statusCode, 404);
   });
 });

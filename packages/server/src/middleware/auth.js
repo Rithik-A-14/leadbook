@@ -13,7 +13,7 @@ export const protect = asyncHandler(async (req, res, next) => {
     return next(new AppError('Not authorized, no token', 401));
   }
 
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
   req.user = { id: decoded.userId, email: decoded.email };
   next();
 });
