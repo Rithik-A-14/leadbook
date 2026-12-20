@@ -33,7 +33,7 @@ function handleSignOut() {
   window.location.href = '/login';
 }
 
-export const Header = ({ route = '/', onNavSelect, onMenuToggle, menuOpen = false, onOpenCommandMenu }) => {
+export const Header = ({ onNavSelect, onMenuToggle, menuOpen = false, onOpenCommandMenu }) => {
   const modKey = getModKeyLabel();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
