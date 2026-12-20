@@ -9,3 +9,4 @@ process.env.JWT_REFRESH_SECRET = 'test-refresh-secret';
 process.env.JWT_ACCESS_EXPIRY = '15m';
 process.env.JWT_REFRESH_EXPIRY = '7d';
 process.env.BCRYPT_SALT_ROUNDS = '12';
+process.env.GEMINI_API_KEY = 'test-gemini-key';
