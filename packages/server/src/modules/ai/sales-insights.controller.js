@@ -1,7 +1,7 @@
 import { getSalesInsights } from './sales-insights.service.js';
 
 export async function salesInsightsCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const insights = await getSalesInsights({ userId });
   res.status(200).json(insights);
 }

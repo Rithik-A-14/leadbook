@@ -45,6 +45,16 @@ Every record is `user_id`-scoped; RLS-equivalent enforcement at the service laye
 - Parameterized queries only (no raw string interpolation)
 - JWT middleware on protected routes
 
+## Multi-Tenant Enforcement Model (F15)
+
+All CRM data is strictly isolated per authenticated user (`user_id` ownership):
+
+1. **Authentication gate (`401`)**: Every route under `/leads`, `/contacts`, `/deals`, `/notes`, `/tasks`, `/dashboard`, and `/ai` runs `protect` (`packages/server/src/middleware/auth.js`), which verifies the `Authorization: Bearer <token>` JWT server-side and populates `req.user = { id, email }`. Requests without a valid token fail with `401`.
+2. **Controller propagation**: Controllers read `req.user.id` (never request body/query params) and pass it as `userId` into every service call.
+3. **Service-layer query scoping (`WHERE user_id = $N`)**: Every `SELECT`, `INSERT`, `UPDATE`, and `DELETE` across `leads`, `contacts`, `deals`, `notes`, `tasks`, `dashboard`, and `ai` scopes rows to the authenticated `userId` using parameterized queries. Dynamic `ORDER BY` sort columns (in `leads`) are allowlisted to prevent SQL injection.
+4. **Cross-tenant responses (`404`)**: Single-record reads, updates, deletes, and AI lead actions (`lead-summary`, `email-generator`) return `404` when a record does not exist for the authenticated `user_id` — avoiding leaking whether an ID belongs to another tenant.
+5. **Verification**: `packages/server/__tests__/multi-tenant.test.js` covers service-layer `user_id` filtering, cross-tenant `404` responses, HTTP-level `401` checks across all 31 data endpoints, and `req.user.id` propagation through every module's controller.
+
 ## AI Integration
 
 - All Gemini calls use JSON-schema structured output (reliable, parse-free)

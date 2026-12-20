@@ -78,14 +78,13 @@ export async function updateContact({ id, userId, ...data }) {
     throw new AppError('No fields to update', 400);
   }
 
-  params.push(id, userId);
-  const idParam = params.length - 1;
-  const userIdParam = params.length;
+  params.push(id);
+  const idParam = params.length;
 
   const result = await pool.query(
     `UPDATE contacts
      SET ${fields.join(', ')}
-     WHERE id = $${idParam} AND user_id = $${userIdParam}
+     WHERE id = $${idParam} AND user_id = $1
      RETURNING id, user_id, name, email, phone, tags, favorite, created_at`,
     params
   );

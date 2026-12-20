@@ -90,14 +90,13 @@ export async function updateNote({ id, userId, ...data }) {
   }
 
   fields.push('updated_at = now()');
-  params.push(id, userId);
-  const idParam = params.length - 1;
-  const userIdParam = params.length;
+  params.push(id);
+  const idParam = params.length;
 
   const result = await pool.query(
     `UPDATE notes
      SET ${fields.join(', ')}
-     WHERE id = $${idParam} AND user_id = $${userIdParam}
+     WHERE id = $${idParam} AND user_id = $1
      RETURNING id, user_id, lead_id, content, pinned, created_at, updated_at`,
     params
   );

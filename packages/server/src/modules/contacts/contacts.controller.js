@@ -7,7 +7,7 @@ import {
 } from './contacts.service.js';
 
 export async function listContactsCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const { search, tags, favorite } = req.query;
   const result = await listContacts({
     userId, search, tags, favorite,
@@ -16,25 +16,25 @@ export async function listContactsCtrl(req, res) {
 }
 
 export async function createContactCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const contact = await createContact({ userId, ...req.body });
   res.status(201).json(contact);
 }
 
 export async function getContactCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const contact = await getContact({ id: req.params.id, userId });
   res.status(200).json(contact);
 }
 
 export async function updateContactCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const contact = await updateContact({ id: req.params.id, userId, ...req.body });
   res.status(200).json(contact);
 }
 
 export async function deleteContactCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   await deleteContact({ id: req.params.id, userId });
   res.status(200).json({ message: 'Contact deleted' });
 }

@@ -55,7 +55,7 @@ export async function listTasks({ userId, leadId, status, priority, completed })
 
   const sql = `
     SELECT id, user_id, lead_id, title, due_date, status, priority, completed, created_at
-    FROM tasks
+    FROM tasks t
     WHERE ${conditions.join(' AND ')}
     ORDER BY due_date ASC NULLS LAST, created_at DESC
   `;

@@ -1,7 +1,8 @@
 import { generateEmail } from './email-generator.service.js';
+import { AppError } from '../../utils/AppError.js';
 
 export async function emailGeneratorCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const { leadId, purpose, tone } = req.body;
 
   if (!leadId) {
