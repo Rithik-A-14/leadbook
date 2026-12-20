@@ -5,6 +5,7 @@ import LeadsTable from '../components/LeadsTable';
 import LeadsCardView from '../components/LeadsCardView';
 import LeadCsvExport from '../components/LeadCsvExport';
 import LeadForm from '../components/LeadForm';
+import LeadDetailDrawer from '../components/LeadDetailDrawer';
 
 const DEFAULT_FILTERS = { stage: '', priority: '', source: '', search: '', page: 1 };
 const DEFAULT_SORT = { column: 'createdAt', direction: 'desc' };
@@ -44,6 +45,8 @@ export default function Leads() {
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerLead, setDrawerLead] = useState(null);
 
   const buildParams = useCallback(() => ({
     stage: filters.stage,
@@ -98,6 +101,11 @@ export default function Leads() {
 
   const toggleSelectAll = (checked) => {
     setSelectedIds(checked ? new Set(leads.map((l) => l.id)) : new Set());
+  };
+
+  const openDrawer = (lead) => {
+    setDrawerLead(lead);
+    setDrawerOpen(true);
   };
 
   const handleDelete = async (id) => {
@@ -228,6 +236,7 @@ export default function Leads() {
                 setFormOpen(true);
               }}
               onDelete={handleDelete}
+              onOpenDrawer={openDrawer}
             />
           ) : (
             <LeadsCardView
@@ -239,6 +248,7 @@ export default function Leads() {
                 setFormOpen(true);
               }}
               onDelete={handleDelete}
+              onOpenDrawer={openDrawer}
             />
           )}
         </div>
@@ -284,6 +294,13 @@ export default function Leads() {
         lead={editing}
         onClose={() => { setFormOpen(false); setEditing(null); }}
         onSave={handleSave}
+      />
+
+      {/* Lead detail drawer */}
+      <LeadDetailDrawer
+        open={drawerOpen}
+        lead={drawerLead}
+        onClose={() => { setDrawerOpen(false); setDrawerLead(null); }}
       />
     </div>
   );

@@ -20,18 +20,26 @@ export default function LeadsCardView({
   onSelectToggle,
   onEdit,
   onDelete,
+  onOpenDrawer,
 }) {
   const isSelected = (id) => selectedIds.has(id);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {leads.map((lead) => (
-        <div key={lead.id} className="relative flex flex-col rounded-xl border border-border bg-background shadow-sm overflow-hidden">
+        <div
+          key={lead.id}
+          className="relative flex flex-col rounded-xl border border-border bg-background shadow-sm overflow-hidden cursor-pointer group"
+          onClick={() => onOpenDrawer(lead)}
+        >
           <input
             type="checkbox"
             className="absolute top-3 left-3 z-10"
             checked={isSelected(lead.id)}
-            onChange={() => onSelectToggle(lead.id)}
+            onChange={(e) => {
+              e.stopPropagation();
+              onSelectToggle(lead.id);
+            }}
             aria-label={`Select ${lead.name}`}
           />
           <div className="p-4 flex-1">
@@ -53,7 +61,10 @@ export default function LeadsCardView({
               <div className="flex gap-1">
                 <button
                   type="button"
-                  onClick={() => onEdit(lead)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(lead);
+                  }}
                   className="p-1.5 text-primary-600 hover:bg-primary-50 rounded"
                   aria-label={`Edit ${lead.name}`}
                 >
@@ -61,7 +72,10 @@ export default function LeadsCardView({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onDelete(lead.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(lead.id);
+                  }}
                   className="p-1.5 text-red-600 hover:bg-red-50 rounded"
                   aria-label={`Delete ${lead.name}`}
                 >

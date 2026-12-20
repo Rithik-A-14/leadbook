@@ -34,6 +34,7 @@ export default function LeadsTable({
   onSelectAll,
   onEdit,
   onDelete,
+  onOpenDrawer,
 }) {
   const isSelected = (id) => selectedIds.has(id);
 
@@ -70,12 +71,19 @@ export default function LeadsTable({
         </thead>
         <tbody className="divide-y divide-border">
           {leads.map((lead) => (
-            <tr key={lead.id} className="hover:bg-gray-50">
+            <tr
+              key={lead.id}
+              className="hover:bg-gray-50 cursor-pointer group"
+              onClick={() => onOpenDrawer(lead)}
+            >
               <td className="px-4 py-3">
                 <input
                   type="checkbox"
                   checked={isSelected(lead.id)}
-                  onChange={() => onSelectToggle(lead.id)}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    onSelectToggle(lead.id);
+                  }}
                   aria-label={`Select ${lead.name}`}
                 />
               </td>
@@ -108,7 +116,10 @@ export default function LeadsTable({
               <td className="px-4 py-3 text-right">
                 <button
                   type="button"
-                  onClick={() => onEdit(lead)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(lead);
+                  }}
                   className="text-primary-600 hover:text-primary-800 text-sm"
                   aria-label={`Edit ${lead.name}`}
                 >
@@ -117,7 +128,10 @@ export default function LeadsTable({
                 {' | '}
                 <button
                   type="button"
-                  onClick={() => onDelete(lead.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(lead.id);
+                  }}
                   className="text-red-600 hover:text-red-800 text-sm"
                   aria-label={`Delete ${lead.name}`}
                 >
