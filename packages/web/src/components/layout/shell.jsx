@@ -247,7 +247,7 @@ export const Sidebar = ({
                 expanded ? 'md:w-full md:px-3 md:justify-start' : 'md:w-[44px] md:px-0 md:justify-center'
               } flex items-center gap-3 px-3 rounded-xl text-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 ${
                 isActive
-                  ? 'bg-gradient-to-br from-sky-500 to-sky-600 text-white shadow-sm'
+                  ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
                   : 'text-muted hover:text-foreground hover:bg-surface-subtle'
               }`}
             >
@@ -285,7 +285,7 @@ export const Sidebar = ({
             expanded ? 'md:w-full md:px-3 md:justify-start' : 'md:w-[44px] md:px-0 md:justify-center'
           } flex items-center gap-3 px-3 rounded-xl text-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 ${
             route === '/settings'
-              ? 'bg-gradient-to-br from-sky-500 to-sky-600 text-white shadow-sm'
+              ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
               : 'text-muted hover:text-foreground hover:bg-surface-subtle'
           }`}
         >

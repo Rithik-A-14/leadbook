@@ -7,7 +7,7 @@ import TaskProgressBar from '../components/tasks/task-progress-bar.jsx';
 const STATUS_GROUPS = [
   { id: 'overdue', label: 'Overdue', icon: 'clock', color: 'text-rose-600' },
   { id: 'today', label: 'Due Today', icon: 'clock', color: 'text-amber-700 dark:text-amber-400' },
-  { id: 'upcoming', label: 'Upcoming', icon: 'clock', color: 'text-sky-600 dark:text-sky-400' },
+  { id: 'upcoming', label: 'Upcoming', icon: 'clock', color: 'text-foreground' },
   { id: 'completed', label: 'Completed', icon: 'check-circle', color: 'text-emerald-600' },
 ];
 

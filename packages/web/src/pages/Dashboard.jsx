@@ -143,12 +143,12 @@ export default function Dashboard() {
         {/* Left Column */}
         <div className="flex flex-col gap-4">
           {/* Pipeline Goal Card (sleek payment card style) */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#0c4a6e] text-white p-6 shadow-md">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#14171c] via-[#1c2026] to-[#451a03] text-[#f4f4f2] border border-amber-500/20 p-6 shadow-md">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium uppercase tracking-wider text-sky-200">
+              <span className="text-xs font-medium uppercase tracking-wider text-amber-300">
                 Pipeline Goal
               </span>
-              <Wifi size={18} className="rotate-90 text-sky-200" aria-hidden="true" />
+              <Wifi size={18} className="rotate-90 text-amber-300" aria-hidden="true" />
             </div>
             <p className="mt-6 text-3xl font-semibold tracking-tight tabular-nums">
               {formatCurrency(displayPipelineValue)}

@@ -105,7 +105,7 @@ export default function Login() {
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-sky-500/15 blur-3xl motion-safe:animate-pulse"
+          className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl motion-safe:animate-pulse"
           style={{ animationDuration: '8s' }}
         />
         <div
