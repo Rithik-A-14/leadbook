@@ -92,7 +92,7 @@ async function exchangeGitHubCode(code) {
     },
     body: new URLSearchParams({
       code, client_id: clientId, client_secret: clientSecret,
-      redirect_uri,
+      redirect_uri: redirectUri,
     }),
   });
   if (!tokenRes.ok) {
