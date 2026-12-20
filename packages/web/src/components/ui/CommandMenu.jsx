@@ -16,6 +16,7 @@ export default function CommandMenu({ open, onClose, onNavigate, onSignOut }) {
       { id: 'contacts', label: 'Contacts', section: 'Pages', shortcut: 'G C', run: () => onNavigate('/contacts') },
       { id: 'notes', label: 'Notes', section: 'Pages', shortcut: 'G N', run: () => onNavigate('/notes') },
       { id: 'tasks', label: 'Tasks', section: 'Pages', shortcut: 'G T', run: () => onNavigate('/tasks') },
+      { id: 'welcome', label: 'Landing page', section: 'Public', shortcut: null, run: () => onNavigate('/welcome') },
       { id: 'signout', label: 'Sign out', section: 'Account', shortcut: null, run: onSignOut },
     ],
     [onNavigate, onSignOut]
