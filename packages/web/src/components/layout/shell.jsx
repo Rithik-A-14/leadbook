@@ -51,8 +51,8 @@ export const Header = ({ onNavSelect, onMenuToggle, menuOpen = false, onOpenComm
   }, []);
 
   return (
-    <header className="sticky top-0 z-20 px-3 sm:px-6 pt-3">
-      <div className="w-full h-14 px-3 sm:px-4 rounded-full border border-border bg-surface/95 backdrop-blur flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-20 px-3 sm:px-6 pt-3 flex justify-center">
+      <div className="w-full md:w-1/3 md:min-w-[380px] h-14 px-3 sm:px-4 rounded-full border border-border bg-surface/95 backdrop-blur flex items-center justify-between gap-3">
         {/* Left: mobile drawer toggle + brand */}
         <div className="flex items-center gap-2 shrink-0">
           <button
