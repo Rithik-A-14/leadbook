@@ -16,4 +16,16 @@ export const authApi = {
   verifyMagicLink(token) {
     return api.get('/auth/magic-link/verify', { params: { token } });
   },
+  me() {
+    return api.get('/auth/me');
+  },
+  updateProfile(data) {
+    return api.patch('/auth/profile', data);
+  },
+  changePassword(data) {
+    return api.post('/auth/change-password', data);
+  },
+  aiStatus() {
+    return api.get('/ai/status');
+  },
 };

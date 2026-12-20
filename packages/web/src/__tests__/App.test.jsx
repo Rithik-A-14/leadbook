@@ -13,16 +13,16 @@ describe('App', () => {
 
   it('renders without crashing', () => {
     render(<App />);
-    expect(screen.getByText('Leadbook')).toBeTruthy();
-    expect(screen.getByText('Dashboard')).toBeTruthy();
+    expect(screen.getAllByText('Leadbook').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0);
   });
 
-  it('sidebar navigation links exist (Dashboard, Leads, Deals, Contacts, Notes, Tasks)', () => {
+  it('sidebar navigation links exist (Dashboard, Leads, Contacts, Pipeline, Notes, Follow-ups)', () => {
     render(<App />);
 
-    const links = ['Dashboard', 'Leads', 'Deals', 'Contacts', 'Notes', 'Tasks'];
+    const links = ['Dashboard', 'Leads', 'Contacts', 'Pipeline', 'Notes', 'Follow-ups'];
     links.forEach((label) => {
-      expect(screen.getByRole('link', { name: new RegExp(label) })).toBeTruthy();
+      expect(screen.getAllByRole('link', { name: new RegExp(label) }).length).toBeGreaterThan(0);
     });
   });
 });

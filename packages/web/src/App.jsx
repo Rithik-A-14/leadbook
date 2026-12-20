@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import Leads from './pages/Leads';
 import Notes from './pages/Notes';
 import Pipeline from './pages/Pipeline';
+import Settings from './pages/Settings';
 import Tasks from './pages/Tasks';
 import Login from './pages/Login';
 import Landing from './pages/Landing';
@@ -73,6 +74,8 @@ export default function App() {
   return (
     <Shell>
       <Header
+        route={route}
+        onNavSelect={navigate}
         menuOpen={sidebarOpen}
         onMenuToggle={() => setSidebarOpen((open) => !open)}
         onOpenCommandMenu={() => setCommandOpen(true)}
@@ -109,6 +112,8 @@ export default function App() {
               <Notes />
             ) : route === '/tasks' ? (
               <Tasks />
+            ) : route === '/settings' ? (
+              <Settings />
             ) : (
               <Dashboard />
             )}

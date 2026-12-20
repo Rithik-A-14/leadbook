@@ -13,4 +13,10 @@ export async function leadSummaryCtrl(req, res) {
   res.status(200).json(summary);
 }
 
-export default { leadSummaryCtrl };
+export async function aiStatusCtrl(_req, res) {
+  const connected = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim());
+  const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+  res.status(200).json({ connected, model });
+}
+
+export default { leadSummaryCtrl, aiStatusCtrl };

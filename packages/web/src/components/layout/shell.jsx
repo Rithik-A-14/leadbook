@@ -1,48 +1,199 @@
-import { Menu, Search, X } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import {
+  Bell,
+  CheckSquare,
+  Kanban,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Search,
+  Settings,
+  StickyNote,
+  UserCircle2,
+  Users,
+  X,
+  Briefcase,
+} from 'lucide-react';
 import { getModKeyLabel } from '../../lib/utils.js';
 import BrandMark from '../ui/BrandMark.jsx';
 import ThemeToggle from '../ui/ThemeToggle.jsx';
 
-export const Header = ({ onMenuToggle, menuOpen = false, onOpenCommandMenu }) => {
+const NAV_ITEMS = [
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/leads', label: 'Leads', icon: Briefcase },
+  { href: '/contacts', label: 'Contacts', icon: Users },
+  { href: '/deals', label: 'Pipeline', icon: Kanban },
+  { href: '/notes', label: 'Notes', icon: StickyNote },
+  { href: '/tasks', label: 'Follow-ups', icon: CheckSquare },
+];
+
+function handleSignOut() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('refreshToken');
+  window.location.href = '/login';
+}
+
+export const Header = ({ route = '/', onNavSelect, onMenuToggle, menuOpen = false, onOpenCommandMenu }) => {
   const modKey = getModKeyLabel();
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const onClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setProfileOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, []);
+
   return (
-    <header className="border-b border-border bg-surface/95 backdrop-blur sticky top-0 z-20">
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-20 px-3 sm:px-6 pt-3">
+      <div className="w-full h-14 px-3 sm:px-4 rounded-full border border-border bg-surface/95 backdrop-blur flex items-center justify-between gap-3">
+        {/* Left: mobile drawer toggle + brand */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onMenuToggle}
+            className="md:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-muted hover:text-foreground hover:bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary-500"
+            aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+            aria-controls="primary-sidebar"
+          >
+            {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+          </button>
+          <a
+            href="/"
+            onClick={(e) => {
+              if (onNavSelect) {
+                e.preventDefault();
+                onNavSelect('/');
+              }
+            }}
+            className="rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+          >
+            <BrandMark label="Leadbook" size={24} className="text-base" />
+          </a>
+        </div>
+
+        {/* Center: primary pill nav links (desktop) */}
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Top navigation">
+          {NAV_ITEMS.map((item) => {
+            const isActive = route === item.href;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  if (onNavSelect) {
+                    e.preventDefault();
+                    onNavSelect(item.href);
+                  }
+                }}
+                className={`px-3 py-1.5 rounded-full text-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+                  isActive
+                    ? 'bg-surface-subtle text-foreground font-medium'
+                    : 'text-muted hover:text-foreground hover:bg-surface-subtle/60'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Right: global search + notifications + theme + profile */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0" ref={menuRef}>
+          {onOpenCommandMenu && (
             <button
               type="button"
-              onClick={onMenuToggle}
-              className="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary-500"
-              aria-label="Toggle menu"
-              aria-expanded={menuOpen}
-              aria-controls="primary-sidebar"
+              onClick={onOpenCommandMenu}
+              className="min-h-[40px] inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 text-sm text-muted hover:text-foreground hover:bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary-500"
+              aria-label={`Open command menu (${modKey}K)`}
             >
-              {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+              <Search size={15} aria-hidden="true" />
+              <span className="hidden sm:inline">Search</span>
+              <kbd className="hidden xl:inline-flex items-center rounded border border-border px-1.5 py-0.5 text-[11px] font-medium">
+                {modKey}K
+              </kbd>
             </button>
-            <a
-              href="/"
-              className="rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+          )}
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setNotifOpen((v) => !v);
+                setProfileOpen(false);
+              }}
+              aria-label="Notifications"
+              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full border border-border bg-surface text-muted hover:text-foreground hover:bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
-              <BrandMark label="Leadbook" size={26} className="text-lg" />
-            </a>
-          </div>
-          <div className="flex items-center gap-2">
-            {onOpenCommandMenu && (
-              <button
-                type="button"
-                onClick={onOpenCommandMenu}
-                className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-muted hover:text-foreground hover:bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary-500"
-                aria-label={`Open command menu (${modKey}K)`}
+              <Bell size={16} aria-hidden="true" />
+            </button>
+            {notifOpen && (
+              <div
+                role="dialog"
+                aria-label="Notifications"
+                className="absolute right-0 mt-2 w-72 rounded-xl border border-border bg-surface p-4 shadow-lg z-30"
               >
-                <Search size={16} aria-hidden="true" />
-                <span className="hidden sm:inline">Search</span>
-                <kbd className="hidden sm:inline-flex items-center rounded border border-border px-1.5 py-0.5 text-[11px] font-medium">
-                  {modKey}K
-                </kbd>
-              </button>
+                <p className="text-sm font-medium text-foreground">Notifications</p>
+                <p className="mt-1 text-xs text-muted">You are all caught up. Check Follow-ups for due tasks.</p>
+              </div>
             )}
-            <ThemeToggle />
+          </div>
+
+          <ThemeToggle className="!min-h-[40px] !min-w-[40px] !rounded-full" />
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setProfileOpen((v) => !v);
+                setNotifOpen(false);
+              }}
+              aria-label="Profile menu"
+              aria-expanded={profileOpen}
+              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full border border-border bg-surface text-muted hover:text-foreground hover:bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <UserCircle2 size={18} aria-hidden="true" />
+            </button>
+            {profileOpen && (
+              <div
+                role="menu"
+                aria-label="Profile options"
+                className="absolute right-0 mt-2 w-48 rounded-xl border border-border bg-surface p-1.5 shadow-lg z-30"
+              >
+                <a
+                  href="/settings"
+                  role="menuitem"
+                  onClick={(e) => {
+                    if (onNavSelect) {
+                      e.preventDefault();
+                      onNavSelect('/settings');
+                    }
+                    setProfileOpen(false);
+                  }}
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-foreground hover:bg-surface-subtle"
+                >
+                  <Settings size={15} aria-hidden="true" />
+                  Settings
+                </a>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleSignOut}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-rose-600 hover:bg-rose-500/10"
+                >
+                  <LogOut size={15} aria-hidden="true" />
+                  Log out
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -51,71 +202,105 @@ export const Header = ({ onMenuToggle, menuOpen = false, onOpenCommandMenu }) =>
 };
 
 export const Sidebar = ({ route, onNavSelect, isOpen = false, onClose }) => {
-  const navItems = [
-    { href: '/', label: 'Dashboard' },
-    { href: '/leads', label: 'Leads' },
-    { href: '/deals', label: 'Deals' },
-    { href: '/contacts', label: 'Contacts' },
-    { href: '/notes', label: 'Notes' },
-    { href: '/tasks', label: 'Tasks' },
-  ];
-
   return (
     <aside
       id="primary-sidebar"
-      className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-border bg-background flex flex-col justify-between transition-transform duration-200 ease-in-out md:static md:translate-x-0 md:flex-shrink-0 ${
+      className={`fixed inset-y-0 left-0 z-50 w-64 md:w-[68px] border-r border-border bg-surface flex flex-col justify-between transition-transform duration-200 ease-in-out md:static md:translate-x-0 md:flex-shrink-0 ${
         isOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full'
       }`}
     >
-      <div>
-        <div className="flex items-center justify-between h-16 px-4 border-b border-border md:hidden">
-          <span className="text-sm font-semibold text-muted uppercase tracking-wider">
-            Menu
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-lg text-muted hover:text-foreground hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            aria-label="Close menu"
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <nav className="p-4 space-y-1" aria-label="Primary navigation">
-          {navItems.map((item) => {
-            const isActive = route === item.href;
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? 'page' : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavSelect(item.href);
-                }}
-                className={`min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                  isActive
-                    ? 'bg-primary-500/15 text-foreground font-medium border border-primary-500/30'
-                    : 'text-muted hover:text-foreground hover:bg-surface-subtle'
-                }`}
-              >
-                <span className="font-medium">{item.label}</span>
-              </a>
-            );
-          })}
-        </nav>
-      </div>
-      <div className="p-4 border-t border-border">
+      {/* Mobile drawer header */}
+      <div className="flex items-center justify-between h-16 px-4 border-b border-border md:hidden">
+        <BrandMark label="Leadbook" size={24} className="text-base" />
         <button
           type="button"
-          onClick={() => {
-            localStorage.removeItem('token');
-            localStorage.removeItem('refreshToken');
-            window.location.href = '/login';
-          }}
-          className="w-full min-h-[44px] px-4 py-2 rounded-lg border border-border text-sm text-rose-600 hover:bg-rose-500/10 transition focus:outline-none focus:ring-2 focus:ring-rose-500"
+          onClick={onClose}
+          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary-500"
+          aria-label="Close menu"
         >
-          Sign out
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Vertically centered icon rail (desktop) / full labels (mobile) */}
+      <nav
+        className="flex-1 flex flex-col md:justify-center gap-1 p-3 md:items-center"
+        aria-label="Primary navigation"
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = route === item.href;
+          return (
+            <a
+              key={item.href}
+              href={item.href}
+              title={item.label}
+              aria-label={item.label}
+              aria-current={isActive ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavSelect(item.href);
+              }}
+              className={`group relative min-h-[44px] md:w-[44px] flex items-center gap-3 px-3 md:px-0 md:justify-center rounded-xl text-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+                isActive
+                  ? 'bg-gradient-to-br from-sky-500 to-sky-600 text-white shadow-sm'
+                  : 'text-muted hover:text-foreground hover:bg-surface-subtle'
+              }`}
+            >
+              <Icon size={18} aria-hidden="true" className="shrink-0" />
+              <span className="font-medium md:sr-only">{item.label}</span>
+              <span
+                role="tooltip"
+                className="pointer-events-none hidden md:group-hover:inline-flex absolute left-full ml-3 z-40 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground shadow-md"
+              >
+                {item.label}
+              </span>
+            </a>
+          );
+        })}
+      </nav>
+
+      {/* Bottom anchored Settings + Log out */}
+      <div className="p-3 border-t border-border flex flex-col gap-1 md:items-center">
+        <a
+          href="/settings"
+          title="Settings"
+          aria-label="Settings"
+          aria-current={route === '/settings' ? 'page' : undefined}
+          onClick={(e) => {
+            e.preventDefault();
+            onNavSelect('/settings');
+          }}
+          className={`group relative min-h-[44px] md:w-[44px] flex items-center gap-3 px-3 md:px-0 md:justify-center rounded-xl text-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+            route === '/settings'
+              ? 'bg-gradient-to-br from-sky-500 to-sky-600 text-white shadow-sm'
+              : 'text-muted hover:text-foreground hover:bg-surface-subtle'
+          }`}
+        >
+          <Settings size={18} aria-hidden="true" className="shrink-0" />
+          <span className="font-medium md:sr-only">Settings</span>
+          <span
+            role="tooltip"
+            className="pointer-events-none hidden md:group-hover:inline-flex absolute left-full ml-3 z-40 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground shadow-md"
+          >
+            Settings
+          </span>
+        </a>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          title="Log out"
+          aria-label="Log out"
+          className="group relative min-h-[44px] md:w-[44px] w-full flex items-center gap-3 px-3 md:px-0 md:justify-center rounded-xl text-sm text-rose-600 hover:bg-rose-500/10 transition focus:outline-none focus:ring-2 focus:ring-rose-500"
+        >
+          <LogOut size={18} aria-hidden="true" className="shrink-0" />
+          <span className="font-medium md:sr-only">Log out</span>
+          <span
+            role="tooltip"
+            className="pointer-events-none hidden md:group-hover:inline-flex absolute left-full ml-3 z-40 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground shadow-md"
+          >
+            Log out
+          </span>
         </button>
       </div>
     </aside>
