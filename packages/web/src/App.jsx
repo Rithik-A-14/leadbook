@@ -67,10 +67,13 @@ export default function App() {
   }, []);
 
   // Public auth & marketing pages replace the shell entirely
+  const isAuthenticated =
+    typeof window !== 'undefined' && Boolean(window.localStorage.getItem('token'));
   if (route === '/welcome') return <Landing />;
   if (route === '/login') return <Login />;
   if (route === '/auth/callback') return <OAuthCallback />;
   if (route === '/magic-link/verify') return <MagicLinkVerify />;
+  if (route === '/' && !isAuthenticated) return <Landing />;
 
   return (
     <Shell>
