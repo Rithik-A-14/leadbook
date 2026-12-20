@@ -153,7 +153,7 @@ export default function Leads() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto pb-10">
+    <div className="w-full pb-10">
       {/* Header + actions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>

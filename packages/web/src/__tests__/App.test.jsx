@@ -13,7 +13,7 @@ describe('App', () => {
 
   it('renders without crashing', () => {
     render(<App />);
-    expect(screen.getByText('Custom CRM')).toBeTruthy();
+    expect(screen.getByText('Relay')).toBeTruthy();
     expect(screen.getByText('Dashboard')).toBeTruthy();
   });
 

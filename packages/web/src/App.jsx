@@ -97,8 +97,8 @@ export default function App() {
             aria-hidden="true"
           />
         )}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 min-w-0">
-          <div className="max-w-7xl mx-auto">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 min-w-0 bg-[#f8fafc]">
+          <div className="w-full">
             {route === '/contacts' ? (
               <Contacts />
             ) : route === '/leads' ? (

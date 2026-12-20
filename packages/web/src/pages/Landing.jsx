@@ -1,3 +1,5 @@
+import BrandMark from '../components/ui/BrandMark.jsx';
+
 const SAMPLE_STAGES = [
   {
     name: 'New',
@@ -56,12 +58,12 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-[#f8fafc] text-foreground flex flex-col">
       <header className="sticky top-0 z-20 border-b border-border bg-[#f8fafc]/95 backdrop-blur safe-top">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between safe-x">
+        <div className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 h-16 flex items-center justify-between safe-x">
           <a
             href="/welcome"
-            className="text-base font-semibold tracking-tight text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500 rounded"
+            className="focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-md"
           >
-            Custom CRM
+            <BrandMark label="Relay" size={26} className="text-base" />
           </a>
           <nav className="flex items-center gap-2 sm:gap-4" aria-label="Landing navigation">
             <a
@@ -87,14 +89,14 @@ export default function Landing() {
       </header>
 
       <main className="flex-1">
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-16 md:pt-24 md:pb-24">
+        <section className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 pt-16 pb-16 md:pt-24 md:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-5">
-              <h1 className="text-4xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.08] text-foreground">
+              <h1 className="text-4xl sm:text-5xl xl:text-6xl font-medium tracking-[-0.03em] leading-[1.06] text-foreground">
                 Track every lead, deal, and follow-up in one quiet workspace.
               </h1>
-              <p className="mt-6 text-base leading-relaxed text-slate-600 max-w-md">
-                Custom CRM gives small sales teams a fast, private pipeline backed by PostgreSQL. No bloated menus, no fake dashboards, and every record stays scoped to its owner.
+              <p className="mt-6 text-base leading-relaxed text-slate-600 max-w-lg">
+                Relay gives small sales teams a fast, private pipeline backed by PostgreSQL. No bloated menus, no fake dashboards, and every record stays scoped to its owner.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
@@ -163,12 +165,12 @@ export default function Landing() {
           id="capabilities"
           className="border-t border-slate-200 bg-white py-16 md:py-24"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="w-full px-4 sm:px-6 lg:px-12 xl:px-16">
             <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-foreground">
               Built around the work you do every day
             </h2>
             <p className="mt-3 text-base text-slate-600 max-w-2xl">
-              Every module in Custom CRM maps directly to an implemented Express API and PostgreSQL migration.
+              Every module in Relay maps directly to an implemented Express API and PostgreSQL migration.
             </p>
             <div className="mt-12 divide-y divide-slate-200 border-t border-b border-slate-200">
               {CAPABILITIES.map((item) => (
@@ -196,7 +198,7 @@ export default function Landing() {
         </section>
 
         <section id="stack" className="border-t border-slate-200 py-16 md:py-24">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="w-full px-4 sm:px-6 lg:px-12 xl:px-16">
             <h2 className="text-2xl font-medium tracking-[-0.02em] text-foreground">
               Technical facts
             </h2>
@@ -215,8 +217,8 @@ export default function Landing() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <span className="text-sm text-slate-600">Custom CRM</span>
+        <div className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <BrandMark label="Relay" size={20} className="text-sm" />
           <div className="flex flex-wrap items-center gap-6 text-sm text-slate-600">
             <a href="/" className="hover:text-foreground transition-colors">
               Dashboard

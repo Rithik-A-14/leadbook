@@ -1,11 +1,12 @@
 import { Menu, Search, X } from 'lucide-react';
 import { getModKeyLabel } from '../../lib/utils.js';
+import BrandMark from '../ui/BrandMark.jsx';
 
 export const Header = ({ onMenuToggle, menuOpen = false, onOpenCommandMenu }) => {
   const modKey = getModKeyLabel();
   return (
-    <header className="border-b border-border bg-background/80 backdrop-blur sticky top-0 z-20 safe-top">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 safe-x">
+    <header className="border-b border-border bg-background/95 backdrop-blur sticky top-0 z-20 safe-top">
+      <div className="w-full px-4 sm:px-6 lg:px-8 safe-x">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
             <button
@@ -18,9 +19,12 @@ export const Header = ({ onMenuToggle, menuOpen = false, onOpenCommandMenu }) =>
             >
               {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
-            <span className="text-xl font-bold text-primary-600 tracking-tight">
-              Custom CRM
-            </span>
+            <a
+              href="/"
+              className="rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <BrandMark label="Relay" size={26} className="text-lg" />
+            </a>
           </div>
           {onOpenCommandMenu && (
             <button

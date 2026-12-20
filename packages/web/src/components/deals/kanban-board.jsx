@@ -69,7 +69,7 @@ export default function KanbanBoard({ className }) {
   }
 
   return (
-    <div className={cn('max-w-7xl mx-auto pb-10', className)}>
+    <div className={cn('w-full pb-10', className)}>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Sales Pipeline</h1>

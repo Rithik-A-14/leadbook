@@ -1,3 +1,4 @@
+import BrandMark from '../components/ui/BrandMark.jsx';
 import { useState } from 'react';
 import { Github, MailIcon } from 'lucide-react';
 import { authApi } from '../api/auth';
@@ -62,15 +63,16 @@ export default function Login() {
   };
 
   const handleOAuth = (provider) => {
-    window.location.href = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/auth/oauth/${provider}`;
+    window.location.href = `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}/auth/oauth/${provider}`;
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6 p-4 sm:p-8">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Custom CRM</h1>
-          <p className="text-muted mt-1">Sign in to your account</p>
+    <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <div className="flex flex-col items-center text-center gap-2">
+          <BrandMark label="Relay" size={32} className="text-xl" />
+          <h1 className="sr-only">Relay CRM</h1>
+          <p className="text-sm text-slate-600">Sign in to your workspace</p>
         </div>
 
         {!sent ? (
