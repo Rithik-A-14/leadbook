@@ -25,6 +25,9 @@ export const authApi = {
   changePassword(data) {
     return api.post('/auth/change-password', data);
   },
+  deleteAccount() {
+    return api.delete('/auth/account');
+  },
   aiStatus() {
     return api.get('/ai/status');
   },

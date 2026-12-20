@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, LogOut, ShieldCheck, Sparkles, User } from 'lucide-react';
+import { CheckCircle2, LogOut, ShieldCheck, Sparkles, Trash2, User } from 'lucide-react';
 import { authApi } from '../api/auth';
 import { formatDate } from '../lib/utils.js';
 
@@ -19,6 +19,10 @@ export default function Settings() {
   const [pwError, setPwError] = useState(null);
 
   const [aiStatus, setAiStatus] = useState({ loading: true, connected: false, model: null });
+
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -97,6 +101,19 @@ export default function Settings() {
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
     window.location.href = '/login';
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleteError(null);
+    setDeletingAccount(true);
+    try {
+      await authApi.deleteAccount();
+      localStorage.clear();
+      window.location.href = '/welcome';
+    } catch (err) {
+      setDeleteError(err.response?.data?.error || err.message || 'Could not delete account.');
+      setDeletingAccount(false);
+    }
   };
 
   return (
@@ -285,24 +302,76 @@ export default function Settings() {
       </section>
 
       {/* 4. Account Card */}
-      <section className="rounded-2xl border border-border bg-surface p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold text-foreground">Account</h2>
-          <p className="mt-1 text-sm text-muted">
-            Role: <span className="text-foreground font-medium">Owner</span> · Member since{' '}
-            <span className="text-foreground font-medium tabular-nums">
-              {profile?.created_at ? formatDate(profile.created_at) : '—'}
-            </span>
-          </p>
+      <section className="rounded-2xl border border-border bg-surface p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">Account</h2>
+            <p className="mt-1 text-sm text-muted">
+              Role: <span className="text-foreground font-medium">Owner</span> · Member since{' '}
+              <span className="text-foreground font-medium tabular-nums">
+                {profile?.created_at ? formatDate(profile.created_at) : '—'}
+              </span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg border border-border text-sm font-medium text-rose-600 hover:bg-rose-500/10 transition"
+          >
+            <LogOut size={16} aria-hidden="true" />
+            Log out
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg border border-border text-sm font-medium text-rose-600 hover:bg-rose-500/10 transition"
-        >
-          <LogOut size={16} aria-hidden="true" />
-          Log out
-        </button>
+
+        <div className="border-t border-border pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">Delete account</h3>
+            <p className="mt-1 text-xs text-muted">
+              Permanently delete your account and all owned leads, contacts, deals, notes, and tasks. This cannot be undone.
+            </p>
+            {deleteError && (
+              <p role="alert" className="mt-2 text-xs text-rose-600">
+                {deleteError}
+              </p>
+            )}
+          </div>
+          {!confirmDelete ? (
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteError(null);
+                setConfirmDelete(true);
+              }}
+              className="min-h-[44px] shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg border border-rose-500/40 text-sm font-medium text-rose-600 hover:bg-rose-500/10 transition"
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              Delete account
+            </button>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmDelete(false);
+                  setDeleteError(null);
+                }}
+                disabled={deletingAccount}
+                className="min-h-[44px] px-4 py-2 rounded-lg border border-border bg-surface text-sm font-medium text-foreground hover:bg-surface-subtle disabled:opacity-60 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={deletingAccount}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-60 transition"
+              >
+                <Trash2 size={16} aria-hidden="true" />
+                {deletingAccount ? 'Deleting…' : 'Confirm delete'}
+              </button>
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );
