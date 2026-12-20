@@ -59,13 +59,8 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {  const [edit
       } else if (action === 'email') {
         setEmailModalOpen(true);
       } else if (action === 'insights') {
-        // Stubbed — connects to F14 AI Sales Insights
-        setAiResult({
-          summary: 'Pipeline insights',
-          nextBestAction: 'View AI sales insights (F14)',
-          riskScore: null,
-          suggestedPriority: null,
-        });
+        const res = await api.post('/ai/sales-insights', {});
+        setAiResult(res.data);
       } else {
         throw new Error(`Unknown AI action: ${action}`);
       }
@@ -168,11 +163,59 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {  const [edit
                     </p>
                   </>
                 )}
-                {(!aiResult.summary && !aiResult.error) && (
-                  <p className="text-sm text-primary-900 whitespace-pre-line">
-                    {String(aiResult)}
-                  </p>
+                {aiResult.healthScore != null && (
+                  <>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-xs font-semibold text-primary-900">Pipeline Health Score</span>
+                      <span
+                        className={`text-xs font-bold px-2 py-1 rounded ${
+                          aiResult.healthScore >= 70
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : aiResult.healthScore >= 40
+                              ? 'bg-amber-100 text-amber-700'
+                              : 'bg-rose-100 text-rose-700'
+                        }`}
+                      >
+                        {aiResult.healthScore} / 100
+                      </span>
+                    </div>
+                    {aiResult.observations && aiResult.observations.length > 0 && (
+                      <>
+                        <p className="text-sm text-primary-900 font-medium mb-1 mb-1">Observations</p>
+                        <ul className="space-y-2 mb-3">
+                          {aiResult.observations.map((obs, i) => (
+                            <li key={i} className="text-sm text-primary-900 whitespace-pre-line">
+                              <span className="font-semibold capitalize">{obs.title}:</span> {obs.description}
+                              <span className={`text-xs ${obs.severity === 'high' ? 'text-rose-600' : obs.severity === 'medium' ? 'text-amber-600' : 'text-emerald-600'}`}>
+                                {' [' + obs.severity + ']'}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                    {aiResult.recommendations && aiResult.recommendations.length > 0 && (
+                      <>
+                        <p className="text-sm text-primary-900 font-medium mb-1">Recommendations</p>
+                        <ul className="space-y-2">
+                          {aiResult.recommendations.map((rec, i) => (
+                            <li key={i} className="text-sm text-primary-900 whitespace-pre-line">
+                              <span className="font-semibold capitalize">{rec.title}:</span> {rec.action}
+                              <span className={`text-xs ${rec.priority === 'high' ? 'text-rose-600' : rec.priority === 'medium' ? 'text-amber-600' : 'text-emerald-600'}`}>
+                                {' [' + rec.priority + ']'}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </>
                 )}
+            {(!aiResult.summary && !aiResult.healthScore && !aiResult.error) && (
+              <p className="text-sm text-primary-900 whitespace-pre-line">
+                {String(aiResult)}
+              </p>
+            )}
               </div>
             )}
 
