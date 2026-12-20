@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Mail, Target, Flag, DollarSign, Clock, Sparkles, MailOpen, LayoutList } from 'lucide-react';
 import { leadsApi } from '../../api/leads';
+import api from '../../api/axios';
 import LeadForm from './LeadForm';
 
 const STAGE_LABELS = {
@@ -17,17 +18,7 @@ const PRIORITY_LABELS = {
   high: 'High',
 };
 
-const SOURCE_LABELS = {
-  website: 'Website',
-  referral: 'Referral',
-  cold_call: 'Cold Call',
-  email: 'Email',
-  linkedin: 'LinkedIn',
-  other: 'Other',
-};
-
-export default function LeadDetailDrawer({ lead, open, onClose }) {
-  const [editing, setEditing] = useState(false);
+export default function LeadDetailDrawer({ lead, open, onClose }) {  const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [aiAction, setAiAction] = useState(null); // 'summary' | 'email' | 'insights'
   const [aiResult, setAiResult] = useState(null);
@@ -60,18 +51,30 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {
     setAiResult(null);
     setAiLoading(true);
     try {
-      // Stubbed — connects to F12–F14 AI endpoints when implemented
-      let result = '';
       if (action === 'summary') {
-        result = `AI Summary for ${lead.name}:\n\nA ${lead.priority}-priority lead in the "${STAGE_LABELS[lead.stage] || lead.stage}" stage.${lead.value ? ` Estimated value: $${Number(lead.value).toLocaleString()}.` : ''} ${lead.notes ? `Notes: ${lead.notes}` : ''}\n\nRecommended next action: Follow up within 3 business days.`;
+        const res = await api.post('/ai/lead-summary', { leadId: lead.id });
+        setAiResult(res.data);
       } else if (action === 'email') {
-        result = `Subject: Following up on our conversation\n\nHi ${lead.name.split(' ')[0]},\n\nI wanted to follow up regarding your interest in our services. Given your ${STAGE_LABELS[lead.stage] || lead.stage} status, I thought it'd be a good time to reconnect.\n\nBest regards,\nYour Sales Team`;
+        // Stubbed — connects to F13 AI Email Generator
+        setAiResult({
+          summary: `Email draft for ${lead.name}`,
+          nextBestAction: 'Generate email subject and body (F13)',
+          riskScore: null,
+          suggestedPriority: null,
+        });
       } else if (action === 'insights') {
-        result = `Pipeline Insights:\n\nThis lead represents ${lead.value ? `approximately $${Number(lead.value).toLocaleString()}` : 'an unquantified'} of potential revenue.\n\nStage: ${STAGE_LABELS[lead.stage] || lead.stage}\nPriority: ${PRIORITY_LABELS[lead.priority] || lead.priority}\nSource: ${SOURCE_LABELS[lead.source] || lead.source}\n\nRecommendation: Prioritize follow-up based on priority and stage progression.`;
+        // Stubbed — connects to F14 AI Sales Insights
+        setAiResult({
+          summary: 'Pipeline insights',
+          nextBestAction: 'View AI sales insights (F14)',
+          riskScore: null,
+          suggestedPriority: null,
+        });
+      } else {
+        throw new Error(`Unknown AI action: ${action}`);
       }
-      setAiResult(result);
     } catch (err) {
-      setAiResult(`AI action failed: ${err.message || 'Unknown error'}`);
+      setAiResult({ error: err.message || 'AI action failed' });
     } finally {
       setAiLoading(false);
     }
@@ -126,10 +129,54 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {
               <div className="mb-6 rounded-lg border border-primary-200 bg-primary-50 p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Sparkles size={16} className="text-primary-600" />
-                  <span className="font-semibold text-primary-900 text-sm uppercase tracking-wider">AI {aiAction.charAt(0).toUpperCase() + aiAction.slice(1)}</span>
+                  <span className="font-semibold text-primary-900 text-sm uppercase tracking-wider">
+                    AI {aiAction.charAt(0).toUpperCase() + aiAction.slice(1)}
+                  </span>
                   {aiLoading && <span className="ml-auto text-xs text-muted animate-pulse">loading…</span>}
                 </div>
-                <p className="text-sm text-primary-900 whitespace-pre-line">{aiResult}</p>
+                {aiResult.error && (
+                  <p className="text-sm text-rose-600 whitespace-pre-line">{aiResult.error}</p>
+                )}
+                {aiResult.summary && !aiResult.error && (
+                  <>
+                    <p className="text-sm text-primary-900 whitespace-pre-line mb-3">
+                      {aiResult.summary}
+                    </p>
+                    {aiResult.riskScore != null && (
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-xs font-semibold text-primary-900">Risk Score</span>
+                        <span
+                          className={`text-xs font-bold px-2 py-1 rounded ${
+                            aiResult.riskScore >= 60
+                              ? 'bg-rose-100 text-rose-700'
+                              : aiResult.riskScore >= 30
+                                ? 'bg-amber-100 text-amber-700'
+                                : 'bg-emerald-100 text-emerald-700'
+                          }`}
+                        >
+                          {aiResult.riskScore} / 100
+                        </span>
+                      </div>
+                    )}
+                    {aiResult.suggestedPriority && (
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-xs font-semibold text-primary-900">Suggested Priority</span>
+                        <span className="text-xs font-bold capitalize text-primary-900">
+                          {aiResult.suggestedPriority}
+                        </span>
+                      </div>
+                    )}
+                    <p className="text-sm text-primary-900 font-medium mb-1">Next Best Action</p>
+                    <p className="text-sm text-primary-900 whitespace-pre-line">
+                      {aiResult.nextBestAction}
+                    </p>
+                  </>
+                )}
+                {(!aiResult.summary && !aiResult.error) && (
+                  <p className="text-sm text-primary-900 whitespace-pre-line">
+                    {String(aiResult)}
+                  </p>
+                )}
               </div>
             )}
 
