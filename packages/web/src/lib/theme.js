@@ -1,16 +1,16 @@
 const STORAGE_KEY = 'leadbook-theme';
 
 export function getInitialTheme() {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark';
+    return window.localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
 export function applyTheme(theme) {
-  const next = theme === 'light' ? 'light' : 'dark';
+  const next = theme === 'dark' ? 'dark' : 'light';
   if (typeof document !== 'undefined') {
     document.documentElement.classList.toggle('dark', next === 'dark');
     document.documentElement.classList.toggle('light', next === 'light');

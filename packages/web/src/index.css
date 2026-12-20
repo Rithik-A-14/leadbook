@@ -21,19 +21,6 @@
 }
 
 :root,
-html.dark {
-  color-scheme: dark;
-  --bg-canvas: #0c0e11;
-  --bg-surface: #14171c;
-  --bg-subtle: #1c2026;
-  --border-color: #262b33;
-  --text-primary: #f4f4f2;
-  --text-muted: #9ca3af;
-  --accent: #f59e0b;
-  --accent-hover: #fbbf24;
-  --accent-contrast: #14110b;
-}
-
 html.light {
   color-scheme: light;
   --bg-canvas: #faf9f7;
@@ -45,6 +32,19 @@ html.light {
   --accent: #d97706;
   --accent-hover: #b45309;
   --accent-contrast: #ffffff;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-canvas: #0c0e11;
+  --bg-surface: #14171c;
+  --bg-subtle: #1c2026;
+  --border-color: #262b33;
+  --text-primary: #f4f4f2;
+  --text-muted: #9ca3af;
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-contrast: #14110b;
 }
 
 html,
