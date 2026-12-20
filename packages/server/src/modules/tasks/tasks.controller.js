@@ -22,7 +22,7 @@ export async function getTasksCtrl(req, res) {
 
 export async function createTaskCtrl(req, res) {
   const { due_date: dueDate, ...rest } = req.body;
-  const task = await createTask({ userId: req.user.id, dueDate, ...rest });
+  const task = await createTask({ ...rest, userId: req.user.id, dueDate });
   res.status(201).json(task);
 }
 

@@ -9,7 +9,7 @@ import {
 } from './leads.service.js';
 
 export async function listLeadsCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const {
     stage, priority, source, search, sort, order, page, limit,
   } = req.query;
@@ -21,38 +21,38 @@ export async function listLeadsCtrl(req, res) {
 }
 
 export async function createLeadCtrl(req, res) {
-  const { userId } = req.user;
-  const lead = await createLead({ userId, ...req.body });
+  const userId = req.user.id;
+  const lead = await createLead({ ...req.body, userId });
   res.status(201).json(lead);
 }
 
 export async function getLeadCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const lead = await getLead({ id: req.params.id, userId });
   res.status(200).json(lead);
 }
 
 export async function updateLeadCtrl(req, res) {
-  const { userId } = req.user;
-  const lead = await updateLead({ id: req.params.id, userId, ...req.body });
+  const userId = req.user.id;
+  const lead = await updateLead({ ...req.body, id: req.params.id, userId });
   res.status(200).json(lead);
 }
 
 export async function deleteLeadCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   await deleteLead({ id: req.params.id, userId });
   res.status(200).json({ message: 'Lead deleted' });
 }
 
 export async function bulkDeleteLeadsCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const { ids } = req.body;
   await bulkDeleteLeads({ userId, ids });
   res.status(200).json({ message: `${ids.length} lead(s) deleted` });
 }
 
 export async function exportLeadsCsvCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const {
     stage, priority, source, search, sort, order,
   } = req.query;

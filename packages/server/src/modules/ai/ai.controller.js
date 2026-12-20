@@ -1,7 +1,8 @@
 import { getLeadSummary } from './ai.service.js';
+import { AppError } from '../../utils/AppError.js';
 
 export async function leadSummaryCtrl(req, res) {
-  const { userId } = req.user;
+  const userId = req.user.id;
   const { leadId } = req.body;
 
   if (!leadId) {

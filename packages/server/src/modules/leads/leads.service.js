@@ -5,6 +5,24 @@ const VALID_STAGES = ['new', 'qualified', 'proposal', 'won', 'lost'];
 const VALID_PRIORITIES = ['low', 'medium', 'high'];
 const VALID_SOURCES = ['website', 'referral', 'cold_call', 'email', 'linkedin', 'other'];
 
+const VALID_SORT_COLUMNS = {
+  createdAt: 'created_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  name: 'name',
+  email: 'email',
+  stage: 'stage',
+  priority: 'priority',
+  source: 'source',
+  value: 'value',
+  expectedCloseDate: 'expected_close_date',
+  expected_close_date: 'expected_close_date',
+};
+
+function resolveSortColumn(sort) {
+  return VALID_SORT_COLUMNS[sort] || 'created_at';
+}
+
 function validateStage(stage) {
   if (stage && !VALID_STAGES.includes(stage)) {
     throw new AppError(`Invalid stage: ${stage}`, 400);
@@ -54,7 +72,7 @@ export async function listLeads({
     idx += 2;
   }
 
-  const sortColumn = sort === 'createdAt' ? 'created_at' : sort || 'created_at';
+  const sortColumn = resolveSortColumn(sort);
   const sortDirection = order === 'asc' ? 'ASC' : 'DESC';
 
   const countSql = `
@@ -154,14 +172,13 @@ export async function updateLead({ id, userId, ...data }) {
   }
 
   fields.push('updated_at = now()');
-  params.push(id, userId);
-  const idParam = params.length - 1;
-  const userIdParam = params.length;
+  params.push(id);
+  const idParam = params.length;
 
   const result = await pool.query(
     `UPDATE leads
      SET ${fields.join(', ')}
-     WHERE id = $${idParam} AND user_id = $${userIdParam}
+     WHERE id = $${idParam} AND user_id = $1
      RETURNING id, user_id, name, email, phone, stage, priority, source, value,
                expected_close_date AS expectedCloseDate, notes, created_at, updated_at`,
     params
@@ -222,7 +239,7 @@ export async function exportLeadsCsv({
     idx += 2;
   }
 
-  const sortColumn = sort === 'createdAt' ? 'created_at' : sort || 'created_at';
+  const sortColumn = resolveSortColumn(sort);
   const sortDirection = order === 'asc' ? 'ASC' : 'DESC';
 
   const result = await pool.query(
