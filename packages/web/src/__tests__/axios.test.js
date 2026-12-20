@@ -38,7 +38,7 @@ describe('axios instance', () => {
 
   it('has correct baseURL', () => {
     const config = api._configs[api._configs.length - 1];
-    expect(config.baseURL).toBe('http://localhost:5000');
+    expect(config.baseURL).toBe('http://localhost:4000');
     expect(config.headers['Content-Type']).toBe('application/json');
   });
 

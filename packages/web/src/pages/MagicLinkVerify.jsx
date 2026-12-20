@@ -11,7 +11,7 @@ export default function MagicLinkVerify() {
       return;
     }
 
-    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
     fetch(`${baseUrl}/auth/magic-link/verify?token=${encodeURIComponent(token)}`)
       .then((res) => {
         if (!res.ok) throw new Error('Invalid or expired magic link');

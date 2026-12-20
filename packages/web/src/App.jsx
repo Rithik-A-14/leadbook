@@ -10,6 +10,7 @@ import Settings from './pages/Settings';
 import Tasks from './pages/Tasks';
 import Login from './pages/Login';
 import Landing from './pages/Landing';
+import Privacy from './pages/Privacy';
 import OAuthCallback from './pages/OAuthCallback';
 import MagicLinkVerify from './pages/MagicLinkVerify';
 
@@ -70,6 +71,7 @@ export default function App() {
   const isAuthenticated =
     typeof window !== 'undefined' && Boolean(window.localStorage.getItem('token'));
   if (route === '/welcome') return <Landing />;
+  if (route === '/privacy') return <Privacy />;
   if (route === '/login') return <Login />;
   if (route === '/auth/callback') return <OAuthCallback />;
   if (route === '/magic-link/verify') return <MagicLinkVerify />;

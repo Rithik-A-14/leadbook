@@ -231,6 +231,9 @@ export default function Landing() {
             <a href="/deals" className="min-h-[44px] inline-flex items-center px-1 hover:text-foreground transition-colors">
               Pipeline
             </a>
+            <a href="/privacy" className="min-h-[44px] inline-flex items-center px-1 hover:text-foreground transition-colors">
+              Privacy
+            </a>
             <a href="/login" className="min-h-[44px] inline-flex items-center px-1 hover:text-foreground transition-colors">
               Sign in
             </a>
