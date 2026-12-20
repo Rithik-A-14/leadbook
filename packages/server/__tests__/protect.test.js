@@ -49,4 +49,28 @@ describe('protected route (protect middleware)', () => {
     assert.strictEqual(res.body.user.id, 'user-1');
     assert.strictEqual(res.body.user.email, 'alice@example.com');
   });
+
+  it('rejects a token signed with a disallowed algorithm (HS384)', async () => {
+    const hs384Token = jwt.sign(
+      { userId: 'user-1', email: 'alice@example.com' },
+      process.env.JWT_SECRET,
+      { algorithm: 'HS384', expiresIn: '15m' }
+    );
+    const res = await request
+      .get('/protected')
+      .set('Authorization', `Bearer ${hs384Token}`);
+
+    assert.strictEqual(res.statusCode, 401);
+  });
+
+  it('rejects an unsigned token with alg: none', async () => {
+    const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+    const payload = Buffer.from(JSON.stringify({ userId: 'user-1', email: 'alice@example.com' })).toString('base64url');
+    const noneToken = `${header}.${payload}.`;
+    const res = await request
+      .get('/protected')
+      .set('Authorization', `Bearer ${noneToken}`);
+
+    assert.strictEqual(res.statusCode, 401);
+  });
 });

@@ -3,10 +3,11 @@ import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
 
-import './config/env.js';
+import { config } from './config/env.js';
 import { pool } from './config/db.js';
 import errorHandler from './middleware/errorHandler.js';
 import { requestId } from './middleware/requestId.js';
+import { rateLimit } from './middleware/rateLimit.js';
 import healthRoutes from './modules/health/health.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import oauthRoutes from './modules/oauth/oauth.routes.js';
@@ -25,10 +26,23 @@ dotenv.config();
 
 const app = express();
 
+app.set('trust proxy', Number(process.env.TRUST_PROXY || 1));
+
+const allowedOrigins = config.frontendUrl
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(helmet());
-app.use(cors());
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json());
 app.use(requestId);
+
+app.use('/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, prefix: '/auth/login' }));
+app.use('/auth/register', rateLimit({ windowMs: 60 * 60 * 1000, max: 5, prefix: '/auth/register' }));
+app.use('/auth/magic-link', rateLimit({ windowMs: 15 * 60 * 1000, max: 5, prefix: '/auth/magic-link' }));
+app.use('/auth/change-password', rateLimit({ windowMs: 15 * 60 * 1000, max: 5, prefix: '/auth/change-password' }));
+app.use('/ai', rateLimit({ windowMs: 60 * 1000, max: 30, prefix: '/ai' }));
 
 app.use('/', healthRoutes);
 app.use('/auth', authRoutes);

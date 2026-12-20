@@ -1,4 +1,4 @@
-import { register, login, getProfile, updateProfile, changePassword } from './auth.service.js';
+import { register, login, getProfile, updateProfile, changePassword, deleteAccount } from './auth.service.js';
 
 export async function registerCtrl(req, res) {
   const { email, password } = req.body;
@@ -29,4 +29,9 @@ export async function changePasswordCtrl(req, res) {
   res.status(200).json(result);
 }
 
-export default { registerCtrl, loginCtrl, meCtrl, updateProfileCtrl, changePasswordCtrl };
+export async function deleteAccountCtrl(req, res) {
+  const result = await deleteAccount(req.user.id);
+  res.status(200).json(result);
+}
+
+export default { registerCtrl, loginCtrl, meCtrl, updateProfileCtrl, changePasswordCtrl, deleteAccountCtrl };
