@@ -1,4 +1,5 @@
 import BrandMark from '../components/ui/BrandMark.jsx';
+import ThemeToggle from '../components/ui/ThemeToggle.jsx';
 import { useState } from 'react';
 import { Github, MailIcon } from 'lucide-react';
 import { authApi } from '../api/auth';
@@ -67,12 +68,15 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 sm:p-6 relative">
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+        <ThemeToggle />
+      </div>
+      <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <div className="flex flex-col items-center text-center gap-2">
-          <BrandMark label="Relay" size={32} className="text-xl" />
-          <h1 className="sr-only">Relay CRM</h1>
-          <p className="text-sm text-slate-600">Sign in to your workspace</p>
+          <BrandMark label="Leadbook" size={32} className="text-xl" />
+          <h1 className="sr-only">Leadbook</h1>
+          <p className="text-sm text-muted">Sign in to your personal ledger</p>
         </div>
 
         {!sent ? (

@@ -1,6 +1,6 @@
-# Custom CRM
+# Leadbook
 
-Node.js + Express + PostgreSQL backend with a React + Vite frontend.
+Every client, conversation, and follow-up in one personal ledger. Built for solo consultants and freelancers on Node.js + Express + PostgreSQL and React 19 + Vite.
 
 ## Project Structure
 
