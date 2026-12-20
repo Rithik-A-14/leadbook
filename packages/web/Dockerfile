@@ -3,7 +3,7 @@ FROM node:20-alpine AS build
 WORKDIR /app
 
 COPY packages/web/package.json packages/web/package-lock.json ./packages/web/
-RUN npm --prefix packages/web ci
+RUN npm --prefix packages/web install --no-audit --no-fund
 
 COPY packages/web ./packages/web
 ARG VITE_API_URL=http://localhost:4000
