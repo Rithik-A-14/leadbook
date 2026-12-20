@@ -140,10 +140,36 @@ export default function Contacts() {
               setFormContact(null);
               setOpenForm(true);
             }}
-            className="flex items-center gap-2 px-4 py-2 rounded bg-primary-600 text-white text-sm hover:bg-primary-700 transition"
+            className="min-h-[44px] flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-hover)] transition"
           >
             <Plus size={18} /> Add contact
           </button>
+        </div>
+      </div>
+
+      {/* 4 Top KPI Tiles */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Total Contacts</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">{contacts.length}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Favorites</p>
+          <p className="mt-1 text-2xl font-semibold text-[var(--accent)] tabular-nums">
+            {contacts.filter((c) => c.favorite).length}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Companies</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">
+            {new Set(contacts.map((c) => c.company).filter(Boolean)).size}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Tagged</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">
+            {contacts.filter((c) => (c.tags ?? []).length > 0).length}
+          </p>
         </div>
       </div>
 

@@ -6,8 +6,8 @@ import TaskProgressBar from '../components/tasks/task-progress-bar.jsx';
 
 const STATUS_GROUPS = [
   { id: 'overdue', label: 'Overdue', icon: 'clock', color: 'text-rose-600' },
-  { id: 'pending', label: 'Pending', icon: 'clock', color: 'text-amber-600' },
-  { id: 'in_progress', label: 'In Progress', icon: 'clock', color: 'text-blue-600' },
+  { id: 'today', label: 'Due Today', icon: 'clock', color: 'text-amber-700 dark:text-amber-400' },
+  { id: 'upcoming', label: 'Upcoming', icon: 'clock', color: 'text-sky-600 dark:text-sky-400' },
   { id: 'completed', label: 'Completed', icon: 'check-circle', color: 'text-emerald-600' },
 ];
 
@@ -18,6 +18,7 @@ export default function Tasks() {
   const [error, setError] = useState(null);
   const [newTitle, setNewTitle] = useState('');
   const [newDueDate, setNewDueDate] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   useEffect(() => {
     load();
@@ -41,14 +42,16 @@ export default function Tasks() {
 
   const today = new Date().toISOString().slice(0, 10);
 
-  const overdue = tasks.filter((t) => !t.completed && t.due_date && t.due_date < today);
-  const inProgress = tasks.filter(
-    (t) => !t.completed && t.status === 'in_progress' && (!t.due_date || t.due_date >= today)
-  );
-  const pending = tasks.filter(
-    (t) => !t.completed && t.status !== 'in_progress' && (!t.due_date || t.due_date >= today)
-  );
-  const completed = tasks.filter((t) => t.completed);
+  const visibleTasks = tasks.filter((t) => {
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'completed') return t.completed;
+    return !t.completed && t.status === statusFilter;
+  });
+
+  const overdue = visibleTasks.filter((t) => !t.completed && t.due_date && t.due_date < today);
+  const dueToday = visibleTasks.filter((t) => !t.completed && t.due_date && t.due_date === today);
+  const upcoming = visibleTasks.filter((t) => !t.completed && (!t.due_date || t.due_date > today));
+  const completed = visibleTasks.filter((t) => t.completed);
 
   const handleToggle = async (task) => {
     const previous = tasks;
@@ -152,24 +155,76 @@ export default function Tasks() {
         </form>
       </div>
 
-      <div className="mb-6 rounded-xl border border-border bg-background p-4">
+      {/* 4 Top KPI Tiles */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Total</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">{stats?.total ?? tasks.length}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Pending</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">
+            {tasks.filter((t) => !t.completed).length}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Overdue</p>
+          <p className="mt-1 text-2xl font-semibold text-rose-600 tabular-nums">
+            {stats?.overdue_count ?? overdue.length}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Completed</p>
+          <p className="mt-1 text-2xl font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+            {stats?.completed_count ?? completed.length}
+          </p>
+        </div>
+      </div>
+
+      <div className="mb-6 rounded-xl border border-border bg-surface p-4">
         <div className="flex justify-between mb-2">
           <span className="text-sm font-semibold text-foreground">Completion Progress</span>
-          <span className="text-sm font-medium text-primary-600">{progress}%</span>
+          <span className="text-sm font-medium text-[var(--accent)] tabular-nums">
+            {stats?.completed_count ?? 0} of {stats?.total ?? 0} done ({progress}%)
+          </span>
         </div>
         <TaskProgressBar progress={progress} />
         <div className="flex flex-wrap justify-between gap-2 text-xs text-muted mt-2">
-          <span>{stats?.completed_count ?? 0} / {stats?.total ?? 0} completed</span>
           <span>{stats?.overdue_count ?? 0} overdue · {stats?.today_count ?? 0} due today</span>
         </div>
+      </div>
+
+      {/* Status Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-1.5 mb-5" role="tablist" aria-label="Filter follow-ups by status">
+        {[
+          { id: 'all', label: 'All' },
+          { id: 'pending', label: 'Pending' },
+          { id: 'in_progress', label: 'In Progress' },
+          { id: 'completed', label: 'Completed' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={statusFilter === tab.id}
+            onClick={() => setStatusFilter(tab.id)}
+            className={`min-h-[38px] px-3.5 rounded-full text-xs font-medium transition ${
+              statusFilter === tab.id
+                ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                : 'border border-border bg-surface text-muted hover:text-foreground'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {STATUS_GROUPS.map((group) => {
           const groupTasks =
             group.id === 'overdue' ? overdue :
-            group.id === 'pending' ? pending :
-            group.id === 'in_progress' ? inProgress :
+            group.id === 'today' ? dueToday :
+            group.id === 'upcoming' ? upcoming :
             completed;
           return (
             <TaskGroup key={group.id} group={group} tasks={groupTasks} today={today} onToggle={handleToggle} onDelete={handleDelete} />
