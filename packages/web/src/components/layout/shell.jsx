@@ -1,25 +1,41 @@
-import { Menu, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
+import { getModKeyLabel } from '../../lib/utils.js';
 
-export const Header = ({ onMenuToggle, menuOpen = false }) => {
+export const Header = ({ onMenuToggle, menuOpen = false, onOpenCommandMenu }) => {
+  const modKey = getModKeyLabel();
   return (
-    <header className="border-b border-border bg-background/80 backdrop-blur sticky top-0 z-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <header className="border-b border-border bg-background/80 backdrop-blur sticky top-0 z-20 safe-top">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 safe-x">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onMenuToggle}
-              className="md:hidden p-2 rounded-lg text-muted hover:text-foreground hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
               aria-controls="primary-sidebar"
             >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+              {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
             <span className="text-xl font-bold text-primary-600 tracking-tight">
               Custom CRM
             </span>
           </div>
+          {onOpenCommandMenu && (
+            <button
+              type="button"
+              onClick={onOpenCommandMenu}
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-border px-3 text-sm text-muted hover:text-foreground hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              aria-label={`Open command menu (${modKey}K)`}
+            >
+              <Search size={16} aria-hidden="true" />
+              <span className="hidden sm:inline">Search</span>
+              <kbd className="hidden sm:inline-flex items-center rounded border border-border px-1.5 py-0.5 text-[11px] font-medium">
+                {modKey}K
+              </kbd>
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -51,10 +51,17 @@ export default function Tasks() {
   const completed = tasks.filter((t) => t.completed);
 
   const handleToggle = async (task) => {
+    const previous = tasks;
+    const nextCompleted = !task.completed;
+    setError(null);
+    setTasks((prev) =>
+      prev.map((t) => (t.id === task.id ? { ...t, completed: nextCompleted } : t))
+    );
     try {
-      await tasksApi.update(task.id, { completed: !task.completed });
+      await tasksApi.update(task.id, { completed: nextCompleted });
       await load();
     } catch (err) {
+      setTasks(previous);
       setError(err.message || 'Failed to update task.');
     }
   };

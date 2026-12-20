@@ -26,3 +26,12 @@ export function capitalize(str) {
   if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
+
+export function isMacPlatform() {
+  if (typeof navigator === 'undefined') return false;
+  return /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+}
+
+export function getModKeyLabel() {
+  return isMacPlatform() ? '⌘' : 'Ctrl+';
+}

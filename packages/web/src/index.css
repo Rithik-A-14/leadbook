@@ -30,4 +30,64 @@ body {
     'Helvetica Neue', Arial, sans-serif;
   background-color: var(--color-background);
   color: var(--color-foreground);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* #14 Safe-area insets */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* #16 Tabular numbers for aligned metrics and tables */
+table,
+th,
+td,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* #17 Balanced headings and pretty paragraphs */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* #18 Continuous corners (Chromium progressive enhancement) */
+@supports (corner-shape: squircle) {
+  .rounded-lg,
+  .rounded-xl,
+  .rounded-2xl {
+    corner-shape: squircle;
+  }
+}
+
+/* #9 View transitions (< 300ms) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
 }

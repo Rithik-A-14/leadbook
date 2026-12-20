@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Shell, Header, Sidebar } from './components/layout/shell.jsx';
+import CommandMenu from './components/ui/CommandMenu.jsx';
 import Contacts from './pages/Contacts';
 import Dashboard from './pages/Dashboard';
 import Leads from './pages/Leads';
@@ -10,9 +11,16 @@ import Login from './pages/Login';
 import OAuthCallback from './pages/OAuthCallback';
 import MagicLinkVerify from './pages/MagicLinkVerify';
 
+function isEditableTarget(target) {
+  if (!target) return false;
+  const tag = target.tagName?.toLowerCase();
+  return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable;
+}
+
 export default function App() {
   const [route, setRoute] = useState(window.location.pathname);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   useEffect(() => {
     const onPopState = () => setRoute(window.location.pathname);
@@ -20,11 +28,40 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigate = (href) => {
-    window.history.pushState({}, '', href);
-    setRoute(window.location.pathname);
-    setSidebarOpen(false);
-  };
+  // #3 Command menu (Cmd+K / Ctrl+K) and #4 ignore shortcuts while typing
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (isEditableTarget(e.target) && !commandOpen) return;
+        e.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [commandOpen]);
+
+  const navigate = useCallback((href) => {
+    const update = () => {
+      window.history.pushState({}, '', href);
+      setRoute(window.location.pathname);
+      setSidebarOpen(false);
+    };
+    const prefersReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof document.startViewTransition === 'function' && !prefersReduced) {
+      document.startViewTransition(update);
+    } else {
+      update();
+    }
+  }, []);
+
+  const handleSignOut = useCallback(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
+    window.location.href = '/login';
+  }, []);
 
   // Public auth pages replace the shell entirely
   if (route === '/login') return <Login />;
@@ -36,6 +73,13 @@ export default function App() {
       <Header
         menuOpen={sidebarOpen}
         onMenuToggle={() => setSidebarOpen((open) => !open)}
+        onOpenCommandMenu={() => setCommandOpen(true)}
+      />
+      <CommandMenu
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onNavigate={navigate}
+        onSignOut={handleSignOut}
       />
       <div className="flex flex-1 min-h-0 overflow-hidden">
         <Sidebar

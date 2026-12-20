@@ -7,7 +7,7 @@ export default function KPICard({ title, value, subtitle, trend, trendLabel }) {
           <p className="text-xs font-semibold text-muted uppercase tracking-wider">
             {title}
           </p>
-          <p className="text-2xl font-bold text-foreground">{value}</p>
+          <p className="text-2xl font-bold text-foreground tabular-nums">{value}</p>
           {subtitle && (
             <p className="text-xs text-muted">{subtitle}</p>
           )}
