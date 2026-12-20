@@ -1,0 +1,21 @@
+{
+  "name": "custom-crm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Custom CRM monorepo — Node.js + Express + PostgreSQL server and React + Vite web app",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace=@custom-crm/server run dev",
+    "dev:web": "npm --workspace=@custom-crm/web run dev",
+    "build": "npm --workspace=@custom-crm/web run build",
+    "lint": "npm --workspaces --if-present run lint",
+    "test": "npm --workspace=@custom-crm/server run test -- --run && npm --workspace=@custom-crm/web run test",
+    "test:server": "npm --workspace=@custom-crm/server run test -- --run",
+    "test:web": "npm --workspace=@custom-crm/web run test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

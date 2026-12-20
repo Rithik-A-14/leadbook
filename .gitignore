@@ -36,3 +36,12 @@ coverage/
 .opencode/claude-mem/
 .opencode/magic-mcp/
 .opencode/strix/
+
+# Local AI agent / tooling state
+.claude/
+CLAUDE.md
+.gitnexus/
+.agents/agents/
+.agents/rules/
+.agents/workflows/
+.agents/ecc-install-state.json
