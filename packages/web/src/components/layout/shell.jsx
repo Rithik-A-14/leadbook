@@ -79,33 +79,6 @@ export const Header = ({ route = '/', onNavSelect, onMenuToggle, menuOpen = fals
           </a>
         </div>
 
-        {/* Center: primary pill nav links (desktop) */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Top navigation">
-          {NAV_ITEMS.map((item) => {
-            const isActive = route === item.href;
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? 'page' : undefined}
-                onClick={(e) => {
-                  if (onNavSelect) {
-                    e.preventDefault();
-                    onNavSelect(item.href);
-                  }
-                }}
-                className={`px-3 py-1.5 rounded-full text-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                  isActive
-                    ? 'bg-surface-subtle text-foreground font-medium'
-                    : 'text-muted hover:text-foreground hover:bg-surface-subtle/60'
-                }`}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
-
         {/* Right: global search + notifications + theme + profile */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0" ref={menuRef}>
           {onOpenCommandMenu && (
@@ -222,9 +195,9 @@ export const Sidebar = ({ route, onNavSelect, isOpen = false, onClose }) => {
         </button>
       </div>
 
-      {/* Vertically centered icon rail (desktop) / full labels (mobile) */}
+      {/* Top-aligned icon rail (desktop) / full labels (mobile) */}
       <nav
-        className="flex-1 flex flex-col md:justify-center gap-1 p-3 md:items-center"
+        className="flex-1 flex flex-col justify-start gap-1 p-3 md:items-center"
         aria-label="Primary navigation"
       >
         {NAV_ITEMS.map((item) => {
