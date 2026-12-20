@@ -13,6 +13,7 @@ export default function NotesGrid() {
   const [filterLeadId, setFilterLeadId] = useState('');
   const [search, setSearch] = useState('');
   const [showPinnedOnly, setShowPinnedOnly] = useState(false);
+  const [chipFilter, setChipFilter] = useState('all'); // 'all' | 'pinned' | 'linked' | 'unlinked'
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
@@ -74,8 +75,17 @@ export default function NotesGrid() {
     }
   };
 
-  const pinnedNotes = notes.filter((n) => n.pinned);
-  const unpinnedNotes = notes.filter((n) => !n.pinned);
+  const visibleNotes = notes.filter((n) => {
+    if (chipFilter === 'pinned') return n.pinned;
+    if (chipFilter === 'linked') return Boolean(n.lead_id);
+    if (chipFilter === 'unlinked') return !n.lead_id;
+    return true;
+  });
+  const pinnedNotes = visibleNotes.filter((n) => n.pinned);
+  const unpinnedNotes = visibleNotes.filter((n) => !n.pinned);
+  const totalPinned = notes.filter((n) => n.pinned).length;
+  const totalLinked = notes.filter((n) => Boolean(n.lead_id)).length;
+  const totalUnlinked = notes.length - totalLinked;
 
   if (loading) {
     return (
@@ -88,12 +98,13 @@ export default function NotesGrid() {
 
   if (error) {
     return (
-      <div role="alert" className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
+      <div role="alert" className="w-full p-6 rounded-xl border border-rose-200 bg-rose-50">
+        <h1 className="text-xl font-semibold text-rose-900 mb-2">Notes</h1>
         <p className="text-rose-800">{error}</p>
         <button
           type="button"
           onClick={fetchNotes}
-          className="mt-3 text-sm text-primary-600 hover:text-primary-800 underline"
+          className="mt-3 min-h-[44px] px-3 text-sm text-[var(--accent)] hover:underline"
         >
           Retry
         </button>
@@ -102,7 +113,7 @@ export default function NotesGrid() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto pb-10">
+    <div className="w-full pb-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Notes</h1>
@@ -113,10 +124,55 @@ export default function NotesGrid() {
         <button
           type="button"
           onClick={() => { setEditing(null); setFormOpen(true); }}
-          className="px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 transition"
+          className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-hover)] transition"
         >
           Add Note
         </button>
+      </div>
+
+      {/* 4 Top KPI Tiles */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Total Notes</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">{notes.length}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Pinned</p>
+          <p className="mt-1 text-2xl font-semibold text-[var(--accent)] tabular-nums">{totalPinned}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Linked</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">{totalLinked}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Unlinked</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">{totalUnlinked}</p>
+        </div>
+      </div>
+
+      {/* Filter chips */}
+      <div className="flex flex-wrap items-center gap-1.5 mb-4" role="tablist" aria-label="Filter notes">
+        {[
+          { id: 'all', label: 'All' },
+          { id: 'pinned', label: 'Pinned' },
+          { id: 'linked', label: 'Linked' },
+          { id: 'unlinked', label: 'Unlinked' },
+        ].map((chip) => (
+          <button
+            key={chip.id}
+            type="button"
+            role="tab"
+            aria-selected={chipFilter === chip.id}
+            onClick={() => setChipFilter(chip.id)}
+            className={`min-h-[38px] px-3.5 rounded-full text-xs font-medium transition ${
+              chipFilter === chip.id
+                ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                : 'border border-border bg-surface text-muted hover:text-foreground'
+            }`}
+          >
+            {chip.label}
+          </button>
+        ))}
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">

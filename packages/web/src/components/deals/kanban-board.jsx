@@ -33,16 +33,26 @@ export default function KanbanBoard({ className }) {
   const dealsByStage = {};
   PIPELINE_STAGES.forEach((s) => { dealsByStage[s.id] = []; });
   deals.forEach((d) => {
-    if (!dealsByStage[d.stage]) dealsByStage[d.stage] = [];
-    dealsByStage[d.stage].push(d);
+    const key = String(d.stage || '').toLowerCase();
+    if (!dealsByStage[key]) dealsByStage[key] = [];
+    dealsByStage[key].push(d);
   });
 
   const stageTotals = {};
   pipeline.forEach((p) => {
-    stageTotals[p.stage] = { count: Number(p.deal_count), total: Number(p.total_value || 0) };
+    const key = String(p.stage || '').toLowerCase();
+    stageTotals[key] = { count: Number(p.deal_count), total: Number(p.total_value || 0) };
   });
 
   const grandTotal = pipeline.reduce((sum, p) => sum + Number(p.total_value || 0), 0);
+  const totalDealsCount = deals.length;
+  const openDealsCount = deals.filter(
+    (d) => !['won', 'lost'].includes(String(d.stage || '').toLowerCase())
+  ).length;
+  const wonValue = stageTotals.won?.total || 0;
+  const winRate = totalDealsCount > 0
+    ? Math.round(((stageTotals.won?.count || 0) / totalDealsCount) * 100)
+    : 0;
 
   if (loading) {
     return (
@@ -78,28 +88,33 @@ export default function KanbanBoard({ className }) {
         <button
           type="button"
           onClick={() => window.alert('Add deal form coming soon.')}
-          className="px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 transition"
+          className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-hover)] transition"
         >
           Add Deal
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
-        {PIPELINE_STAGES.map((stage) => {
-          const t = stageTotals[stage.id] || { count: 0, total: 0 };
-          return (
-            <div key={stage.id} className="rounded-xl border border-border bg-background p-4">
-              <div className="flex justify-between items-start mb-2">
-                <span className="font-semibold text-foreground">{stage.label}</span>
-              </div>
-              <div className="text-2xl font-bold text-foreground">${t.total.toLocaleString()}</div>
-              <p className="text-sm text-muted">{t.count} deal{t.count !== 1 ? 's' : ''}</p>
-            </div>
-          );
-        })}
-        <div className="rounded-xl border border-border bg-primary-50 p-4">
-          <span className="text-sm font-semibold text-primary-900">Total Pipeline Value</span>
-          <div className="text-2xl font-bold text-primary-600">${grandTotal.toLocaleString()}</div>
+      {/* 4 Top KPI Tiles */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Total Pipeline</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">
+            ${grandTotal.toLocaleString()}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Open Deals</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">{openDealsCount}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Won Value</p>
+          <p className="mt-1 text-2xl font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+            ${wonValue.toLocaleString()}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Win Rate</p>
+          <p className="mt-1 text-2xl font-semibold text-[var(--accent)] tabular-nums">{winRate}%</p>
         </div>
       </div>
 
