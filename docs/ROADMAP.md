@@ -32,8 +32,8 @@ No feature starts without explicit approval. No feature is complete until `build
 - [ ] F17. Deploy readiness: build, lint, test pass; free-tier deploy; GitHub student domain
 
 ## Status
-`CURRENT: F12 — AI Lead Summary (Gemini, depends on F6/F11 ✅)`
-`NEXT: F13 — AI Email Generator, F14 — AI Sales Insights`
+`CURRENT: Round 2 complete (F11–F14 committed on feature/f7-pipeline-backend)`
+`NEXT: F15 Multi-tenant verification, F16 Responsive UI polish, F17 Deploy readiness`
 
 ## Verification Results (Round 1)
 - Server: 32 tests pass, lint clean
