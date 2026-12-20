@@ -12,6 +12,7 @@ import authRoutes from './modules/auth/auth.routes.js';
 import oauthRoutes from './modules/oauth/oauth.routes.js';
 import magiclinkRoutes from './modules/magiclink/magiclink.routes.js';
 import aiRoutes from './modules/ai/ai.routes.js';
+import emailGeneratorRoutes from './modules/ai/email-generator.routes.js';
 import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
 import leadsRoutes from './modules/leads/leads.routes.js';
 import contactsRoutes from './modules/contacts/contacts.routes.js';
@@ -39,6 +40,7 @@ app.use('/tasks', tasksRoutes);
 app.use('/deals', dealsRoutes);
 app.use('/dashboard', dashboardRoutes);
 app.use('/ai', aiRoutes);
+app.use('/ai', emailGeneratorRoutes);
 
 // 404 handler
 app.use((_req, res) => {

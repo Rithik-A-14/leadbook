@@ -3,6 +3,7 @@ import { Mail, Target, Flag, DollarSign, Clock, Sparkles, MailOpen, LayoutList }
 import { leadsApi } from '../../api/leads';
 import api from '../../api/axios';
 import LeadForm from './LeadForm';
+import EmailGeneratorModal from './EmailGeneratorModal';
 
 const STAGE_LABELS = {
   new: 'New',
@@ -23,6 +24,7 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {  const [edit
   const [aiAction, setAiAction] = useState(null); // 'summary' | 'email' | 'insights'
   const [aiResult, setAiResult] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
 
   useEffect(() => {
     const onEsc = (e) => e.key === 'Escape' && onClose();
@@ -55,13 +57,7 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {  const [edit
         const res = await api.post('/ai/lead-summary', { leadId: lead.id });
         setAiResult(res.data);
       } else if (action === 'email') {
-        // Stubbed — connects to F13 AI Email Generator
-        setAiResult({
-          summary: `Email draft for ${lead.name}`,
-          nextBestAction: 'Generate email subject and body (F13)',
-          riskScore: null,
-          suggestedPriority: null,
-        });
+        setEmailModalOpen(true);
       } else if (action === 'insights') {
         // Stubbed — connects to F14 AI Sales Insights
         setAiResult({
@@ -269,6 +265,14 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {  const [edit
             </div>
           </div>
         </div>
+      )}
+
+      {emailModalOpen && (
+        <EmailGeneratorModal
+          open={emailModalOpen}
+          lead={lead}
+          onClose={() => setEmailModalOpen(false)}
+        />
       )}
     </div>
   );
