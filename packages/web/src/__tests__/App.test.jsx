@@ -31,7 +31,7 @@ describe('App', () => {
   it('sidebar navigation links exist (Dashboard, Leads, Deals, Contacts, Tasks)', () => {
     render(<App />);
 
-    const links = ['Dashboard', 'Leads', 'Deals', 'Contacts', 'Tasks'];
+    const links = ['Dashboard', 'Leads', 'Deals', 'Contacts', 'Notes', 'Tasks'];
     links.forEach((label) => {
       expect(screen.getByRole('link', { name: new RegExp(label) })).toBeTruthy();
     });

@@ -30,6 +30,7 @@ export const Sidebar = ({ route, onNavSelect }) => {
     { href: '/leads', label: 'Leads' },
     { href: '/deals', label: 'Deals' },
     { href: '/contacts', label: 'Contacts' },
+    { href: '/notes', label: 'Notes' },
     { href: '/tasks', label: 'Tasks' },
   ];
 

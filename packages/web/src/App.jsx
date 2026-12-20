@@ -3,6 +3,7 @@ import api from './api/axios';
 import { Shell, Header, Sidebar } from './components/layout/shell.jsx';
 import Contacts from './pages/Contacts';
 import Leads from './pages/Leads';
+import Notes from './pages/Notes';
 import Pipeline from './pages/Pipeline';
 import Tasks from './pages/Tasks';
 import Login from './pages/Login';
@@ -76,6 +77,8 @@ export default function App() {
               <Leads />
             ) : route === '/deals' ? (
               <Pipeline />
+            ) : route === '/notes' ? (
+              <Notes />
             ) : route === '/tasks' ? (
               <Tasks />
             ) : (

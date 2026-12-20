@@ -13,6 +13,7 @@ import oauthRoutes from './modules/oauth/oauth.routes.js';
 import magiclinkRoutes from './modules/magiclink/magiclink.routes.js';
 import leadsRoutes from './modules/leads/leads.routes.js';
 import contactsRoutes from './modules/contacts/contacts.routes.js';
+import notesRoutes from './modules/notes/notes.routes.js';
 import tasksRoutes from './modules/tasks/tasks.routes.js';
 import dealsRoutes from './modules/deals/deals.routes.js';
 
@@ -31,6 +32,7 @@ app.use('/auth', oauthRoutes);
 app.use('/auth', magiclinkRoutes);
 app.use('/leads', leadsRoutes);
 app.use('/contacts', contactsRoutes);
+app.use('/notes', notesRoutes);
 app.use('/tasks', tasksRoutes);
 app.use('/deals', dealsRoutes);
 
