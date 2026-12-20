@@ -6,6 +6,7 @@ import LeadsCardView from '../components/leads/LeadsCardView';
 import LeadCsvExport from '../components/leads/LeadCsvExport';
 import LeadForm from '../components/leads/LeadForm';
 import LeadDetailDrawer from '../components/leads/LeadDetailDrawer';
+import { formatCurrency } from '../lib/utils';
 
 const DEFAULT_FILTERS = { stage: '', priority: '', source: '', search: '', page: 1 };
 const DEFAULT_SORT = { column: 'createdAt', direction: 'desc' };
@@ -152,8 +153,18 @@ export default function Leads() {
     order: sort.direction,
   };
 
+  const openPipelineValue = leads
+    .filter((l) => !['won', 'lost'].includes(String(l.stage).toLowerCase()))
+    .reduce((sum, l) => sum + Number(l.value || 0), 0);
+  const wonValue = leads
+    .filter((l) => String(l.stage).toLowerCase() === 'won')
+    .reduce((sum, l) => sum + Number(l.value || 0), 0);
+  const avgDealSize = leads.length
+    ? leads.reduce((sum, l) => sum + Number(l.value || 0), 0) / leads.length
+    : 0;
+
   return (
-    <div className="w-full pb-10">
+    <div className="w-full pb-20">
       {/* Header + actions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
@@ -169,21 +180,37 @@ export default function Leads() {
               setEditing(null);
               setFormOpen(true);
             }}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm rounded border border-border bg-background hover:bg-gray-50"
+            className="min-h-[44px] flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)] transition"
           >
             Add lead
           </button>
-          {canDelete && (
-            <button
-              type="button"
-              onClick={handleBulkDelete}
-              className="px-3 py-1.5 text-sm rounded border border-rose-200 text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-              disabled={!canDelete}
-            >
-              Delete selected ({selectedIds.size})
-            </button>
-          )}
           <LeadCsvExport params={exportParams} />
+        </div>
+      </div>
+
+      {/* 4 Top KPI Tiles */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Total Leads</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">{total}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Open Pipeline</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">
+            {formatCurrency(openPipelineValue)}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Won Value</p>
+          <p className="mt-1 text-2xl font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+            {formatCurrency(wonValue)}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs font-medium text-muted">Average Deal Size</p>
+          <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">
+            {formatCurrency(avgDealSize)}
+          </p>
         </div>
       </div>
 
@@ -296,6 +323,26 @@ export default function Leads() {
         onClose={() => { setFormOpen(false); setEditing(null); }}
         onSave={handleSave}
       />
+
+      {/* Floating Bulk Action Bar */}
+      {canDelete && (
+        <div
+          role="region"
+          aria-label="Bulk actions"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-4 rounded-full border border-border bg-surface px-5 py-2.5 shadow-xl"
+        >
+          <span className="text-sm font-medium text-foreground tabular-nums">
+            {selectedIds.size} selected
+          </span>
+          <button
+            type="button"
+            onClick={handleBulkDelete}
+            className="min-h-[36px] px-4 rounded-full bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 transition"
+          >
+            Delete selected ({selectedIds.size})
+          </button>
+        </div>
+      )}
 
       {/* Lead detail drawer */}
       <LeadDetailDrawer
