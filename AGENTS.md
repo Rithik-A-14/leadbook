@@ -1,70 +1,31 @@
-# Custom CRM — Institutional Engineering Rules
+# Custom CRM — Engineering Rules
 
-This file defines the engineering constitution for this project. All agents and contributors must follow it.
+Concrete constraints for agents and contributors working in this repo.
 
-## SDLC Stage → Capability Map
+## Stack & Commands
 
-| Stage | Capability | Installed Source |
-|-------|-----------|------------------|
-| Discovery | Product interview / PRD | `grill-me`, `ralph-tui-prd`, `webapp-testing` |
-| Planning | Task decomposition, beads, JSON tasks | `ralph-tui-create-beads`, `ralph-tui-create-json`, `ralph-loop`, `ralph-wiggum` |
-| Architecture | Deep-module design, domain modeling | `codebase-design`, `domain-modeling`, `improve-codebase-architecture` |
-| Implementation | Feature coding, review, git discipline | `ponytail`, `subagent-driven-development`, `using-git-worktrees`, `finishing-a-development-branch`, `requesting-code-review` |
-| Testing / QA | Web & mobile testing, best practices | `webapp-testing`, `playwright-best-practices`, `momentic-mobile-test`, `tdd` |
-| Code Review | Security & quality review | `security-review`, `security-best-practices`, `ponytail-review`, `ponytail-audit` |
-| CI/CD & Deploy | Database setup, mobile build, frontend design | `supabase`, `firebase-*`, `mongodb-*`, `convex-*`, `neon-postgres`, `turso-db`, `drizzle`, `postgres`, `mysql`, `frontend-design`, `mobile-native`, `design-mobile-apps` |
+- **Layout:** npm workspaces (`packages/server`: Node.js + Express + `pg`; `packages/web`: React 19 + Vite + Tailwind)
+- **Runtime:** Node.js `>=20`, PostgreSQL
+- **Commands (from root):** `npm run lint`, `npm test`, `npm run build`, `npm run migrate`
+- **Dev:** `npm run dev:server` (port `4000`), `npm run dev:web`
+- **Protected / local-only:** `.env` (gitignored; update `.env.example` instead), `.agents/agents/`, `.agents/rules/`, `.agents/workflows/`, `.gitnexus/`, `.claude/`
 
-## Git / Branching Discipline
+## Workflow Habits
 
-- `main` is protected and deployable at all times.
-- All feature work happens on short-lived branches: `feature/<slug>`.
-- Work must be done in a git worktree (see `using-git-worktrees` skill) to keep `main` clean.
-- Every feature branch must end with: build → lint → tests pass → code review → `finishing-a-development-branch`.
-- Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
-- No direct pushes to `main`; merge via PR only.
-- Commit messages must reference the feature they belong to.
+1. **Plan before editing:** Inspect relevant files, trace data flow, list edge cases, and outline tests in `PLAN.md` before changing code.
+2. **Writer/Reviewer split:** Review `PLAN.md` in a fresh session (acting as a critical senior engineer) for security flaws, race conditions, and over-engineering before implementation.
+3. **Fresh chats per task:** Reset session context between distinct tasks — or after 2 failed debug attempts. Write a brief `HANDOFF.md` (current state, blockers, next step) before resetting.
+4. **Commits as save points:** One completed, verified task per commit with a concise conventional message (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`) so any change reverts cleanly with `git revert`.
+5. **Automated proof of completion:** No feature is done until `npm run lint`, `npm test`, and `npm run build` pass. For UI flows, require passing headless browser E2E checks (e.g., Playwright MCP) before finishing.
+6. **Keep this file lean:** Periodically remove vague, redundant, or obvious advice. Keep only concrete project constraints.
 
-## Context-Window Protection
+## Git & Security Constraints
 
-- Sub-agents are lean and wired only to the skills/MCPs they need.
-- Prefer `ponytail` (lazy senior dev mode): smallest change that fully solves the task.
-- Do not paste article contents into the repo; distill rules into this file.
-- Summarize before handing off between agents; carry only decisions and file references.
-
-## Feature Loop Protocol (per feature)
-
-`Feature Spec → Plan → Sub-Agent Implementation → Automated Tests → Verification-Before-Completion → Git Commit → Deploy Readiness Check`
-
-No feature is complete until `build`, `lint`, and `test` pass via `shell`. Pause for explicit approval before starting the next feature.
-
-## Security Rules (distilled)
-
-- Never hardcode secrets or tokens; use `.env` / environment variables only.
-- `.env.example` lists required keys; `.env` is gitignored.
-- All auth flows use server-side session validation; no client-side trust.
-- RLS / row-level security enabled on every multi-tenant table.
-- Output encoding on all user-generated content; parameterized queries only.
-- Dependency audit on every CI run (`npm audit` or equivalent).
-
-## UX Rules (distilled)
-
-- Mobile-first, responsive design; test on real hardware.
-- Accessible by default (contrast, focus states, ARIA).
-- No templated-default look; intentional typography and spacing.
-- Loading, empty, and error states for every screen.
-
-## Legal / Compliance (distilled)
-
-- No dark patterns; clear consent and opt-out.
-- Data retention and deletion honored per user request.
-- Third-party content and assets properly licensed or attributed.
-
-## Anti-Slop Rules
-
-- Every function has a clear, single responsibility.
-- Delete dead code; do not leave commented-out blocks.
-- Prefer explicit over implicit; readable over clever.
-- One change per PR; no bundled unrelated refactors.
+- Feature work goes on short-lived `feature/<slug>` branches (in a worktree when parallel); keep `main` deployable.
+- Never hardcode secrets or tokens; read env vars via `packages/server/src/config/env.js`.
+- Every multi-tenant query must be parameterized and scoped by `user_id` (`req.user.id`).
+- In controllers, spread `req.body` **before** setting `id`/`dealId`/`userId` so callers cannot spoof tenant ownership.
+- Prefer minimal diffs (`ponytail`); delete dead code; no unrelated refactors in the same commit.
 
 ## Agent Orchestration
 
