@@ -1,6 +1,6 @@
 import KanbanColumn from './kanban-column.jsx';
 import { dealsApi } from '../../api/deals';
-import { STAGES } from '../../lib/constants';
+import { PIPELINE_STAGES } from '../../lib/constants';
 import { cn } from '../../lib/utils';
 import { useState, useEffect } from 'react';
 
@@ -31,7 +31,7 @@ export default function KanbanBoard({ className }) {
   }
 
   const dealsByStage = {};
-  STAGES.forEach((s) => { dealsByStage[s.id] = []; });
+  PIPELINE_STAGES.forEach((s) => { dealsByStage[s.id] = []; });
   deals.forEach((d) => {
     if (!dealsByStage[d.stage]) dealsByStage[d.stage] = [];
     dealsByStage[d.stage].push(d);
@@ -46,7 +46,7 @@ export default function KanbanBoard({ className }) {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
+      <div role="status" className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
         <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
         <span>Loading pipeline…</span>
       </div>
@@ -55,7 +55,7 @@ export default function KanbanBoard({ className }) {
 
   if (error) {
     return (
-      <div className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
+      <div role="alert" className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
         <p className="text-rose-800">{error}</p>
         <button
           type="button"
@@ -84,8 +84,8 @@ export default function KanbanBoard({ className }) {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-        {STAGES.map((stage) => {
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+        {PIPELINE_STAGES.map((stage) => {
           const t = stageTotals[stage.id] || { count: 0, total: 0 };
           return (
             <div key={stage.id} className="rounded-xl border border-border bg-background p-4">
@@ -104,7 +104,7 @@ export default function KanbanBoard({ className }) {
       </div>
 
       <div className="flex gap-4 overflow-x-auto pb-4">
-        {STAGES.map((stage) => (
+        {PIPELINE_STAGES.map((stage) => (
           <KanbanColumn
             key={stage.id}
             stage={stage}

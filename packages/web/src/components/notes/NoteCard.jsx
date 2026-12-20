@@ -39,7 +39,7 @@ export default function NoteCard({ note, onUpdate, onDelete }) {
 
   return (
     <div
-      className="rounded-xl border border-border bg-background p-4 shadow-sm hover:shadow-md transition break-words"
+      className="mb-4 break-inside-avoid rounded-xl border border-border bg-background p-4 shadow-sm hover:shadow-md transition break-words"
     >
       <div className="flex items-center justify-between mb-2">
         <span
@@ -85,7 +85,8 @@ export default function NoteCard({ note, onUpdate, onDelete }) {
       {editing && (
         <div className="mt-3 p-3 rounded-lg border border-border bg-background">
           <textarea
-            className="w-full py-1.5 rounded border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+            aria-label="Note content"
+            className="w-full px-2 py-1.5 rounded border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             rows="3"
             value={content}
             onChange={(e) => setContent(e.target.value)}

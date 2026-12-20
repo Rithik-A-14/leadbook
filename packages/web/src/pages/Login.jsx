@@ -8,17 +8,20 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
   const [sent, setSent] = useState(false);
+  const [sentEmail, setSentEmail] = useState('');
 
   const handleRegister = async (e) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     setLoading(true);
     try {
       await authApi.register({ email, password });
       setError(null);
       setPassword('');
-      window.alert('Account created. Please log in.');
+      setNotice('Account created. Please sign in.');
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Registration failed');
     } finally {
@@ -48,6 +51,7 @@ export default function Login() {
     setLoading(true);
     try {
       await authApi.requestMagicLink(email);
+      setSentEmail(email);
       setSent(true);
       setEmail('');
     } catch (err) {
@@ -62,8 +66,8 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="w-full max-w-md space-y-6 p-8">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="w-full max-w-md space-y-6 p-4 sm:p-8">
         <div className="text-center">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Custom CRM</h1>
           <p className="text-muted mt-1">Sign in to your account</p>
@@ -75,8 +79,9 @@ export default function Login() {
               <>
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-1">Email</label>
+                    <label htmlFor="login-email" className="block text-sm font-medium text-foreground mb-1">Email</label>
                     <input
+                      id="login-email"
                       type="email"
                       required
                       value={email}
@@ -86,8 +91,9 @@ export default function Login() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-1">Password</label>
+                    <label htmlFor="login-password" className="block text-sm font-medium text-foreground mb-1">Password</label>
                     <input
+                      id="login-password"
                       type="password"
                       required
                       value={password}
@@ -95,8 +101,11 @@ export default function Login() {
                       className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
                     />
                   </div>
+                  {notice && (
+                    <p role="status" className="text-sm text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg">{notice}</p>
+                  )}
                   {error && (
-                    <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg">{error}</p>
+                    <p role="alert" className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg">{error}</p>
                   )}
                   <button
                     type="submit"
@@ -107,11 +116,11 @@ export default function Login() {
                   </button>
                 </form>
 
-                <div className="relative">
+                <div className="relative flex justify-center">
                   <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t border-border"></span>
                   </div>
-                  <span className="relative px-4 text-xs font-semibold text-muted uppercase">
+                  <span className="relative bg-background px-4 text-xs font-semibold text-muted uppercase">
                     Or continue with
                   </span>
                 </div>
@@ -120,18 +129,16 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={() => handleOAuth('google')}
-                    className="flex-1 px-4 py-2 rounded-lg border border-border bg-background text-sm hover:bg-gray-50 transition"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-border bg-background text-sm hover:bg-gray-50 transition"
                     aria-label="Sign in with Google"
                   >
-                    <span className="flex items-center justify-center gap-2">
-                      <span className="text-xs">G</span>
-                      Google
-                    </span>
+                    <span className="text-xs font-semibold">G</span>
+                    Google
                   </button>
                   <button
                     type="button"
                     onClick={() => handleOAuth('github')}
-                    className="flex-1 px-4 py-2 rounded-lg border border-border bg-background text-sm hover:bg-gray-50 transition"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-border bg-background text-sm hover:bg-gray-50 transition"
                     aria-label="Sign in with GitHub"
                   >
                     <Github size={16} /> GitHub
@@ -153,8 +160,9 @@ export default function Login() {
                   <p className="text-sm text-muted mb-3">Or sign in with a magic link</p>
                   <form onSubmit={handleMagicLink} className="space-y-3">
                     <div>
-                      <label className="block text-sm font-medium text-foreground mb-1">Email</label>
+                      <label htmlFor="magic-email" className="block text-sm font-medium text-foreground mb-1">Email</label>
                       <input
+                        id="magic-email"
                         type="email"
                         required
                         value={email}
@@ -205,8 +213,9 @@ export default function Login() {
                 ) : (
                   <form onSubmit={handleMagicLink} className="space-y-3">
                     <div>
-                      <label className="block text-sm font-medium text-foreground mb-1">Email</label>
+                      <label htmlFor="magic-email" className="block text-sm font-medium text-foreground mb-1">Email</label>
                       <input
+                        id="magic-email"
                         type="email"
                         required
                         value={email}
@@ -231,13 +240,14 @@ export default function Login() {
             )}
           </>
         ) : (
-          <div className="text-center">
+          <div className="text-center" role="status">
             <h2 className="text-lg font-semibold text-foreground">Check your email</h2>
-            <p className="text-muted mb-6">A magic link has been sent to {email}.</p>
+            <p className="text-muted mb-6">A magic link has been sent to {sentEmail || 'your inbox'}.</p>
             <button
               type="button"
               onClick={() => {
                 setSent(false);
+                setSentEmail('');
                 setMode('password');
               }}
               className="text-sm text-primary-600 hover:text-primary-800 underline"

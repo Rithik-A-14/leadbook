@@ -162,7 +162,7 @@ export default function Leads() {
             {total} lead{total !== 1 ? 's' : ''} across all stages
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -218,10 +218,11 @@ export default function Leads() {
 
       {/* Views */}
       {loading ? (
-        <div className="mt-10 py-10 flex flex-col items-center justify-center gap-3 text-muted">
-          <span className="flex items-center gap-2">Loading leads…</span>
+        <div role="status" className="mt-10 py-10 flex flex-col items-center justify-center gap-3 text-muted">
+          <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
+          <span>Loading leads…</span>
         </div>
-      ) : (
+      ) : error ? null : (
         <div className="mt-4">
           {view === 'table' ? (
             <LeadsTable
@@ -276,7 +277,7 @@ export default function Leads() {
 
       {/* Error state */}
       {error && !loading && (
-        <div className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
+        <div role="alert" className="mt-6 max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
           <p className="text-rose-800">{error}</p>
           <button
             type="button"

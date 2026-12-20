@@ -111,7 +111,7 @@ export default function Contacts() {
   return (
     <div className="space-y-6">
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 flex items-center gap-3">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 flex items-center gap-3">
           <AlertCircle size={18} className="text-red-600" />
           <div>
             <p className="text-sm text-red-800">{error}</p>
@@ -161,12 +161,14 @@ export default function Contacts() {
             aria-label="Search contacts"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-muted uppercase tracking-wider">
-            Filter by tag
-          </span>
-          <ContactTags tags={allTags} active={activeTags} onToggle={toggleTag} />
-        </div>
+        {allTags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider">
+              Filter by tag
+            </span>
+            <ContactTags tags={allTags} active={activeTags} onToggle={toggleTag} />
+          </div>
+        )}
       </div>
 
       {loading ? (
@@ -218,7 +220,11 @@ export default function Contacts() {
 
 function ContactsSkeleton() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div
+      role="status"
+      aria-label="Loading contacts"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 animate-pulse"
+    >
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div key={i} className="rounded-lg border border-border bg-background p-4">
           <div className="h-8 w-32 rounded bg-gray-200 mb-2" />

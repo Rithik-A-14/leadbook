@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Search } from 'lucide-react';
 import { leadsApi } from '../../api/leads';
 import { notesApi } from '../../api/notes';
 import NoteCard from './NoteCard.jsx';
@@ -78,7 +79,7 @@ export default function NotesGrid() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
+      <div role="status" className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
         <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
         <span>Loading notes…</span>
       </div>
@@ -87,7 +88,7 @@ export default function NotesGrid() {
 
   if (error) {
     return (
-      <div className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
+      <div role="alert" className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
         <p className="text-rose-800">{error}</p>
         <button
           type="button"
@@ -120,6 +121,7 @@ export default function NotesGrid() {
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
         <div className="relative w-full sm:w-80">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted pointer-events-none" />
           <input
             type="search"
             placeholder="Search note content…"
@@ -132,6 +134,7 @@ export default function NotesGrid() {
         <select
           value={filterLeadId}
           onChange={(e) => setFilterLeadId(e.target.value)}
+          aria-label="Filter notes by lead"
           className="px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           <option value="">All leads</option>

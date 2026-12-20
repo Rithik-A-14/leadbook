@@ -30,7 +30,7 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
+      <div role="status" className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
         <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
         <span>Loading dashboard…</span>
       </div>
@@ -39,7 +39,7 @@ export default function Dashboard() {
 
   if (error) {
     return (
-      <div className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
+      <div role="alert" className="max-w-5xl mx-auto p-6 rounded-xl border border-rose-200 bg-rose-50">
         <p className="text-rose-800">{error}</p>
         <button
           type="button"
@@ -106,7 +106,7 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left column: Pipeline + Revenue */}
         <div className="flex flex-col gap-6">
           <PipelineChart data={stats?.pipelineByStage ?? []} />
