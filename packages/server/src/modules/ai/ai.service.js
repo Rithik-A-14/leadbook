@@ -1,9 +1,6 @@
 import { pool } from '../../config/db.js';
 import { AppError } from '../../utils/AppError.js';
-
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+import { callGeminiJson } from './gemini.client.js';
 
 const LEAD_SUMMARY_SCHEMA = {
   type: 'object',
@@ -17,10 +14,6 @@ const LEAD_SUMMARY_SCHEMA = {
 };
 
 export async function getLeadSummary({ userId, leadId }) {
-  if (!GEMINI_API_KEY) {
-    throw new AppError('GEMINI_API_KEY not configured', 500);
-  }
-
   // Fetch the lead (user_id-scoped)
   const leadResult = await pool.query(
     `SELECT id, name, email, phone, stage, priority, source, value,
@@ -57,36 +50,11 @@ Return ONLY a JSON object with these fields:
 - nextBestAction: specific recommended next step
 `;
 
-  const response = await fetch(GEMINI_URL + '?key=' + GEMINI_API_KEY, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: LEAD_SUMMARY_SCHEMA,
-        temperature: 0.3,
-      },
-    }),
+  const parsed = await callGeminiJson({
+    prompt,
+    responseSchema: LEAD_SUMMARY_SCHEMA,
+    temperature: 0.3,
   });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new AppError(`Gemini API error: ${errorText}`, 502);
-  }
-
-  const data = await response.json();
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw new AppError('Empty response from Gemini', 502);
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch (err) {
-    throw new AppError('Gemini returned invalid JSON', 502);
-  }
 
   return {
     leadId,

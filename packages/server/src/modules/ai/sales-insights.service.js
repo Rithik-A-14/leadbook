@@ -1,5 +1,5 @@
 import { pool } from '../../config/db.js';
-import { AppError } from '../../utils/AppError.js';
+import { callGeminiJson } from './gemini.client.js';
 
 const SALES_INSIGHTS_SCHEMA = {
   type: 'object',
@@ -34,14 +34,6 @@ const SALES_INSIGHTS_SCHEMA = {
 };
 
 export async function getSalesInsights({ userId }) {
-  const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-  const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
-  const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-
-  if (!GEMINI_API_KEY) {
-    throw new AppError('GEMINI_API_KEY not configured', 500);
-  }
-
   // Fetch user's data for analysis
   const [leadsResult, dealsResult, tasksResult] = await Promise.all([
     pool.query(
@@ -67,7 +59,7 @@ export async function getSalesInsights({ userId }) {
 
   const totalLeads = leads.length;
   const totalDeals = deals.length;
-  const wonDeals = deals.filter((d) => d.stage === 'won');
+  const wonDeals = deals.filter((d) => String(d.stage || '').toLowerCase() === 'won');
   const lostDeals = deals.filter((d) => d.stage === 'lost');
   const openDeals = deals.filter((d) => d.stage !== 'won' && d.stage !== 'lost');
   const wonValue = wonDeals.reduce((sum, d) => sum + Number(d.value || 0), 0);
@@ -106,36 +98,11 @@ Return ONLY a JSON object with:
 - recommendations: array of 3-6 prioritized actions, each with title, action, priority (low/medium/high)
 `;
 
-  const response = await fetch(GEMINI_URL + '?key=' + GEMINI_API_KEY, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: SALES_INSIGHTS_SCHEMA,
-        temperature: 0.4,
-      },
-    }),
+  const parsed = await callGeminiJson({
+    prompt,
+    responseSchema: SALES_INSIGHTS_SCHEMA,
+    temperature: 0.4,
   });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new AppError(`Gemini API error: ${errorText}`, 502);
-  }
-
-  const data = await response.json();
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw new AppError('Empty response from Gemini', 502);
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch (err) {
-    throw new AppError('Gemini returned invalid JSON', 502);
-  }
 
   return {
     userId,

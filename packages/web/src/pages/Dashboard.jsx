@@ -234,18 +234,41 @@ export default function Dashboard() {
                   </p>
                 )}
                 {Array.isArray(insights.observations) && insights.observations.length > 0 && (
-                  <ul className="list-disc pl-4 space-y-1 text-muted">
-                    {insights.observations.map((obs, i) => (
-                      <li key={i}>{obs}</li>
-                    ))}
-                  </ul>
+                  <div className="space-y-1.5">
+                    <p className="font-semibold text-foreground">Observations</p>
+                    <ul className="list-disc pl-4 space-y-1.5 text-muted">
+                      {insights.observations.map((obs, i) => (
+                        <li key={i}>
+                          {typeof obs === 'string' ? (
+                            obs
+                          ) : (
+                            <>
+                              <span className="font-medium text-foreground">{obs.title}:</span>{' '}
+                              {obs.description}
+                            </>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
                 {Array.isArray(insights.recommendations) && insights.recommendations.length > 0 && (
-                  <ul className="list-disc pl-4 space-y-1 text-foreground">
-                    {insights.recommendations.map((rec, i) => (
-                      <li key={i}>{rec}</li>
-                    ))}
-                  </ul>
+                  <div className="space-y-1.5">
+                    <p className="font-semibold text-foreground">Recommendations</p>
+                    <ul className="list-disc pl-4 space-y-1.5 text-foreground">
+                      {insights.recommendations.map((rec, i) => (
+                        <li key={i}>
+                          {typeof rec === 'string' ? (
+                            rec
+                          ) : (
+                            <>
+                              <span className="font-medium">{rec.title}:</span> {rec.action}
+                            </>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
             )}

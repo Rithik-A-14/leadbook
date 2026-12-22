@@ -1,5 +1,6 @@
 import { pool } from '../../config/db.js';
 import { AppError } from '../../utils/AppError.js';
+import { callGeminiJson } from './gemini.client.js';
 
 const EMAIL_SCHEMA = {
   type: 'object',
@@ -26,13 +27,6 @@ const TONES = {
 };
 
 export async function generateEmail({ userId, leadId, purpose, tone }) {
-  const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-  const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
-  const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-
-  if (!GEMINI_API_KEY) {
-    throw new AppError('GEMINI_API_KEY not configured', 500);
-  }
 
   // Fetch the lead (user_id-scoped)
   const leadResult = await pool.query(
@@ -71,36 +65,11 @@ Return ONLY a JSON object with:
 - body: email body text (max 300 words, professional, includes a clear call to action)
 `;
 
-  const response = await fetch(GEMINI_URL + '?key=' + GEMINI_API_KEY, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: EMAIL_SCHEMA,
-        temperature: 0.5,
-      },
-    }),
+  const parsed = await callGeminiJson({
+    prompt,
+    responseSchema: EMAIL_SCHEMA,
+    temperature: 0.5,
   });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new AppError(`Gemini API error: ${errorText}`, 502);
-  }
-
-  const data = await response.json();
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw new AppError('Empty response from Gemini', 502);
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch (err) {
-    throw new AppError('Gemini returned invalid JSON', 502);
-  }
 
   return {
     leadId,
