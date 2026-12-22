@@ -1,5 +1,6 @@
 import KanbanColumn from './kanban-column.jsx';
 import { dealsApi } from '../../api/deals';
+import { leadsApi } from '../../api/leads';
 import { PIPELINE_STAGES } from '../../lib/constants';
 import { cn } from '../../lib/utils';
 import { useState, useEffect } from 'react';
@@ -17,16 +18,48 @@ export default function KanbanBoard({ className }) {
   async function load() {
     setLoading(true);
     try {
-      const [dealsRes, pipeRes] = await Promise.all([
+      const [dealsRes, pipeRes, leadsRes] = await Promise.all([
         dealsApi.list(),
         dealsApi.pipeline(),
+        leadsApi.list({ limit: 100 }).catch(() => ({ data: [] })),
       ]);
-      setDeals(dealsRes.data);
+      const leadsList = Array.isArray(leadsRes.data)
+        ? leadsRes.data
+        : leadsRes.data?.leads || [];
+      const leadNameById = new Map(leadsList.map((l) => [l.id, l.name]));
+      const enrichedDeals = (dealsRes.data || []).map((d) => ({
+        ...d,
+        leadName: d.leadName || d.lead_name || leadNameById.get(d.lead_id) || d.lead_id,
+      }));
+      setDeals(enrichedDeals);
       setPipeline(pipeRes.data);
+      setError(null);
     } catch (err) {
       setError(err.message || 'Failed to load pipeline.');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleMoveStage(deal, direction) {
+    const currentIndex = PIPELINE_STAGES.findIndex(
+      (s) => s.id === String(deal.stage || '').toLowerCase()
+    );
+    const targetStage = PIPELINE_STAGES[currentIndex + direction];
+    if (!targetStage) return;
+
+    const previousDeals = deals;
+    setDeals((prev) =>
+      prev.map((d) => (d.id === deal.id ? { ...d, stage: targetStage.label } : d))
+    );
+
+    try {
+      await dealsApi.update(deal.id, { stage: targetStage.label });
+      const pipeRes = await dealsApi.pipeline();
+      setPipeline(pipeRes.data);
+    } catch (err) {
+      setDeals(previousDeals);
+      setError(err.message || 'Failed to update deal stage.');
     }
   }
 
@@ -83,7 +116,7 @@ export default function KanbanBoard({ className }) {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Sales Pipeline</h1>
-          <p className="text-muted">Drag deals across stages. Order and stage are persisted to the database.</p>
+          <p className="text-muted">Hover any deal card to move it across stages. Changes save automatically.</p>
         </div>
         <button
           type="button"
@@ -118,12 +151,17 @@ export default function KanbanBoard({ className }) {
         </div>
       </div>
 
-      <div className="flex gap-4 overflow-x-auto pb-4">
-        {PIPELINE_STAGES.map((stage) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 w-full">
+        {PIPELINE_STAGES.map((stage, index) => (
           <KanbanColumn
             key={stage.id}
             stage={stage}
             deals={dealsByStage[stage.id] || []}
+            canMovePrev={index > 0}
+            canMoveNext={index < PIPELINE_STAGES.length - 1}
+            prevStageLabel={index > 0 ? PIPELINE_STAGES[index - 1].label : ''}
+            nextStageLabel={index < PIPELINE_STAGES.length - 1 ? PIPELINE_STAGES[index + 1].label : ''}
+            onMoveStage={handleMoveStage}
           />
         ))}
       </div>
