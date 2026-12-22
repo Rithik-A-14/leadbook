@@ -15,12 +15,12 @@ export default function RevenueTrendChart({ data }) {
                 <div
                   className="w-full max-w-[44px] bg-emerald-600 dark:bg-emerald-500 rounded-t-md transition-all duration-300 motion-reduce:transition-none"
                   style={{ height: `${Math.max(pct, 8)}%` }}
-                  title={`${point.month}: $${Number(point.value).toLocaleString()}`}
+                  title={`${point.month}: ${formatCurrency(point.value)}`}
                 />
               </div>
               <span className="text-[11px] text-muted tabular-nums">{point.month.slice(5)}</span>
               <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                ${Number(point.value).toLocaleString()}
+                {formatCurrency(point.value)}
               </span>
             </div>
           );

@@ -1,4 +1,5 @@
 import DealCard from './deal-card.jsx';
+import { formatCurrency } from '../../lib/utils';
 
 export default function KanbanColumn({
   stage,
@@ -21,7 +22,7 @@ export default function KanbanColumn({
           </span>
         </div>
         <span className="text-xs font-medium text-muted tabular-nums shrink-0">
-          ${columnTotal.toLocaleString()}
+          {formatCurrency(columnTotal)}
         </span>
       </div>
       <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5">

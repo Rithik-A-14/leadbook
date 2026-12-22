@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Mail, Target, Flag, DollarSign, Clock, Sparkles, MailOpen, LayoutList } from 'lucide-react';
+import { Mail, Target, Flag, IndianRupee, Clock, Sparkles, MailOpen, LayoutList } from 'lucide-react';
+import { formatCurrency } from '../../lib/utils';
 import { leadsApi } from '../../api/leads';
 import api from '../../api/axios';
 import LeadForm from './LeadForm';
@@ -260,8 +261,8 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {  const [edit
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <DollarSign size={16} className="text-muted" />
-                      <span className="text-sm text-foreground">${Number(lead.value || 0).toLocaleString()}</span>
+                      <IndianRupee size={16} className="text-muted" />
+                      <span className="text-sm text-foreground tabular-nums">{formatCurrency(lead.value || 0)}</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <Clock size={16} className="text-muted" />

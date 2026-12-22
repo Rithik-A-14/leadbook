@@ -25,10 +25,10 @@ const INITIAL_TASKS = [
 ];
 
 const STAGE_BARS = [
-  { label: 'Proposal', amount: '$66,900', pct: 100 },
-  { label: 'Won', amount: '$63,400', pct: 95 },
-  { label: 'Qualified', amount: '$57,500', pct: 86 },
-  { label: 'New', amount: '$22,200', pct: 33 },
+  { label: 'Proposal', amount: '₹66,900', pct: 100 },
+  { label: 'Won', amount: '₹63,400', pct: 95 },
+  { label: 'Qualified', amount: '₹57,500', pct: 86 },
+  { label: 'New', amount: '₹22,200', pct: 33 },
 ];
 
 const CAPABILITIES = [
@@ -179,7 +179,7 @@ export default function Landing() {
                     ))}
                   </div>
                   <span className="text-xs text-muted tabular-nums">
-                    Interactive sample · ${totalOpen.toLocaleString()} open
+                    Interactive sample · ₹{totalOpen.toLocaleString('en-IN')} open
                   </span>
                 </div>
 
@@ -191,12 +191,12 @@ export default function Landing() {
                           <span>Pipeline Goal</span>
                           <Wifi size={14} className="rotate-90" aria-hidden="true" />
                         </div>
-                        <p className="mt-3 text-2xl font-semibold tabular-nums">$221,400</p>
+                        <p className="mt-3 text-2xl font-semibold tabular-nums">₹2,21,400</p>
                         <p className="mt-2 text-xs text-slate-300 tabular-nums">24 active deals</p>
                       </div>
                       <div className="rounded-xl border border-border bg-background p-4">
                         <p className="text-xs text-muted">Closed Won</p>
-                        <p className="mt-2 text-2xl font-semibold text-foreground tabular-nums">$63,400</p>
+                        <p className="mt-2 text-2xl font-semibold text-foreground tabular-nums">₹63,400</p>
                         <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400 tabular-nums">21% win rate</p>
                       </div>
                       <div className="rounded-xl border border-border bg-background p-4">
@@ -219,7 +219,7 @@ export default function Landing() {
                           Sample health score: 78/100
                         </p>
                         <p className="text-muted">
-                          $66,900 sits in Proposal across 5 deals. Follow up on Beacon Dental ($19,200) and Crestline Solar ($18,000) first.
+                          ₹66,900 sits in Proposal across 5 deals. Follow up on Beacon Dental (₹19,200) and Crestline Solar (₹18,000) first.
                         </p>
                       </div>
                     )}
@@ -261,7 +261,7 @@ export default function Landing() {
                             <div className="flex items-baseline justify-between mb-3">
                               <span className="text-xs font-semibold text-foreground">{stage.label}</span>
                               <span className="text-xs text-muted tabular-nums">
-                                ${stageTotal.toLocaleString()}
+                                ₹{stageTotal.toLocaleString('en-IN')}
                               </span>
                             </div>
                             <div className="space-y-2">
@@ -278,7 +278,7 @@ export default function Landing() {
                                         {deal.company}
                                       </div>
                                       <div className="text-[11px] text-muted tabular-nums">
-                                        {deal.source} · ${deal.value.toLocaleString()}
+                                        {deal.source} · ₹{deal.value.toLocaleString('en-IN')}
                                       </div>
                                     </div>
                                     <button

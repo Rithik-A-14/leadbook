@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { formatCurrency } from '../../lib/utils';
 
 export default function DealCard({
   deal,
@@ -15,7 +16,7 @@ export default function DealCard({
       <div className="flex items-start justify-between gap-2 mb-1.5">
         <span className="text-xs font-medium text-muted">{deal.stage}</span>
         <span className="text-xs font-semibold text-foreground tabular-nums">
-          ${Number(deal.value || 0).toLocaleString()}
+          {formatCurrency(deal.value || 0)}
         </span>
       </div>
 

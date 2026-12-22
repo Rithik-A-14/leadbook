@@ -27,7 +27,7 @@ export default function AddDealForm({ open, onClose, onSave }) {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Value ($)</label>
+                <label className="block text-xs font-semibold text-muted mb-1">Value (₹)</label>
                 <input type="number" className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="0" />
               </div>
             </div>

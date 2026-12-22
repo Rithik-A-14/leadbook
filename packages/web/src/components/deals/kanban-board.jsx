@@ -2,7 +2,7 @@ import KanbanColumn from './kanban-column.jsx';
 import { dealsApi } from '../../api/deals';
 import { leadsApi } from '../../api/leads';
 import { PIPELINE_STAGES } from '../../lib/constants';
-import { cn } from '../../lib/utils';
+import { cn, formatCurrency } from '../../lib/utils';
 import { useState, useEffect } from 'react';
 import { PipelineSkeleton, useDelayedLoading } from '../ui/Skeleton';
 
@@ -130,7 +130,7 @@ export default function KanbanBoard({ className }) {
         <div className="rounded-xl border border-border bg-surface p-4">
           <p className="text-xs font-medium text-muted">Total Pipeline</p>
           <p className="mt-1 text-2xl font-semibold text-foreground tabular-nums">
-            ${grandTotal.toLocaleString()}
+            {formatCurrency(grandTotal)}
           </p>
         </div>
         <div className="rounded-xl border border-border bg-surface p-4">
@@ -140,7 +140,7 @@ export default function KanbanBoard({ className }) {
         <div className="rounded-xl border border-border bg-surface p-4">
           <p className="text-xs font-medium text-muted">Won Value</p>
           <p className="mt-1 text-2xl font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
-            ${wonValue.toLocaleString()}
+            {formatCurrency(wonValue)}
           </p>
         </div>
         <div className="rounded-xl border border-border bg-surface p-4">

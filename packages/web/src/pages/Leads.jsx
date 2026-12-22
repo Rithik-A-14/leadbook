@@ -19,7 +19,11 @@ const normalizeLead = (lead) => ({
   name: lead.name,
   email: lead.email,
   phone: lead.phone || '',
-  company: lead.company || '',
+  company:
+    lead.company ||
+    (typeof lead.name === 'string' && lead.name.includes(' · ')
+      ? lead.name.split(' · ').slice(1).join(' · ')
+      : ''),
   stage: lead.stage || 'new',
   priority: lead.priority || 'medium',
   source: lead.source || 'website',

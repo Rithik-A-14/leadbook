@@ -169,7 +169,7 @@ export default function LeadForm({ open, lead, onClose, onSave }) {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Value ($)</label>
+                <label className="block text-xs font-semibold text-muted mb-1">Value (₹)</label>
                 <input
                   name="value"
                   type="number"

@@ -1,3 +1,5 @@
+import { formatCurrency } from '../../lib/utils';
+
 const COLUMNS = [
   { key: 'name', label: 'Name', sortable: true },
   { key: 'email', label: 'Email', sortable: true },
@@ -112,8 +114,8 @@ export default function LeadsTable({
                 </span>
               </td>
               <td className="px-4 py-3 text-muted">{lead.source}</td>
-              <td className="px-4 py-3 text-muted">
-                {lead.value != null ? `$${Number(lead.value).toLocaleString()}` : '—'}
+              <td className="px-4 py-3 text-muted tabular-nums">
+                {lead.value != null ? formatCurrency(lead.value) : '—'}
               </td>
               <td className="px-4 py-3 text-muted text-xs">
                 {new Date(lead.createdAt).toLocaleDateString()}

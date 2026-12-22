@@ -1,3 +1,5 @@
+import { formatCurrency } from '../../lib/utils';
+
 const stageColors = {
   new: 'bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300',
   qualified: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
@@ -74,7 +76,7 @@ export default function LeadsCardView({
 
             <div className="mt-auto pt-3 border-t border-border flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-foreground tabular-nums">
-                {lead.value != null ? `$${Number(lead.value).toLocaleString()}` : '—'}
+                {lead.value != null ? formatCurrency(lead.value) : '—'}
               </span>
               <div className="flex items-center gap-1">
                 <button
