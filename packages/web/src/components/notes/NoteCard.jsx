@@ -27,19 +27,15 @@ export default function NoteCard({ note, onUpdate, onDelete }) {
     }
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm('Delete this note?')) return;
-    try {
-      await api.delete(`/notes/${note.id}`);
-      onDelete(note.id);
-    } catch (err) {
-      alert(err.message || 'Failed to delete note.');
-    }
+  const handleDelete = () => {
+    onDelete(note.id);
   };
 
   return (
     <div
-      className="mb-4 break-inside-avoid rounded-xl border border-border bg-background p-4 shadow-sm hover:shadow-md transition break-words"
+      className={`flex flex-col justify-between rounded-xl border bg-surface p-4 shadow-sm transition-shadow hover:shadow-md break-words ${
+        pinned ? 'border-[var(--accent)]/40 ring-1 ring-[var(--accent)]/20' : 'border-border'
+      }`}
     >
       <div className="flex items-center justify-between mb-2">
         <span
@@ -58,25 +54,25 @@ export default function NoteCard({ note, onUpdate, onDelete }) {
       <div className="text-sm text-foreground mb-3 whitespace-pre-wrap">
         {note.content}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="mt-auto pt-3 border-t border-border flex items-center gap-3">
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="text-xs text-primary-600 hover:text-primary-800 underline"
+          className="text-xs font-medium text-foreground hover:text-[var(--accent)]"
         >
           Edit
         </button>
         <button
           type="button"
           onClick={handlePinToggle}
-          className="text-xs text-primary-600 hover:text-primary-800 underline"
+          className="text-xs font-medium text-foreground hover:text-[var(--accent)]"
         >
           {pinned ? 'Unpin' : 'Pin'}
         </button>
         <button
           type="button"
           onClick={handleDelete}
-          className="text-xs text-rose-600 hover:text-rose-800 underline"
+          className="ml-auto text-xs font-medium text-rose-600 hover:text-rose-700"
         >
           Delete
         </button>

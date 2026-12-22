@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Plus, Sparkles, Wifi } from 'lucide-react';
 import api from '../api/axios';
 import { dashboardApi } from '../api/dashboard';
+import { leadsApi } from '../api/leads';
 import { useStaleWhileRevalidate } from '../hooks/useStaleWhileRevalidate';
+import LeadForm from '../components/leads/LeadForm';
 import {
   KPICard,
   PipelineChart,
@@ -17,11 +19,12 @@ import { DashboardSkeleton, useDelayedLoading } from '../components/ui/Skeleton'
 const DATE_RANGES = ['7d', '30d', '90d', 'All'];
 
 export default function Dashboard() {
-  const { data: stats, loading, error } = useStaleWhileRevalidate(
+  const { data: stats, loading, error, revalidate } = useStaleWhileRevalidate(
     'dashboard:stats',
     () => dashboardApi.stats().then((res) => res.data)
   );
   const [range, setRange] = useState('30d');
+  const [leadFormOpen, setLeadFormOpen] = useState(false);
   const [insights, setInsights] = useState(null);
   const [insightsLoading, setInsightsLoading] = useState(false);
   const [insightsError, setInsightsError] = useState(null);
@@ -115,13 +118,14 @@ export default function Dashboard() {
               </button>
             ))}
           </div>
-          <a
-            href="/leads"
+          <button
+            type="button"
+            onClick={() => setLeadFormOpen(true)}
             className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-hover)] transition"
           >
             <Plus size={16} aria-hidden="true" />
             Add New Lead
-          </a>
+          </button>
         </div>
       </div>
 
@@ -251,6 +255,14 @@ export default function Dashboard() {
           <TopDealsTable deals={stats?.topDeals ?? []} />
         </div>
       </div>
+      <LeadForm
+        open={leadFormOpen}
+        onClose={() => setLeadFormOpen(false)}
+        onSave={async (data) => {
+          await leadsApi.create(data);
+          await revalidate();
+        }}
+      />
     </div>
   );
 }

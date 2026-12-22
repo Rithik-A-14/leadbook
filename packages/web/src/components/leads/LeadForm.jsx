@@ -1,18 +1,10 @@
 import { useState, useEffect } from 'react';
 
-const STAGES = [
-  'new',
-  'contacted',
-  'qualified',
-  'proposal',
-  'negotiation',
-  'closed-won',
-  'closed-lost',
-];
+const STAGES = ['new', 'qualified', 'proposal', 'won', 'lost'];
 
 const PRIORITIES = ['low', 'medium', 'high'];
 
-const SOURCES = ['website', 'referral', 'cold-call', 'linkedin', 'email', 'other'];
+const SOURCES = ['website', 'referral', 'cold_call', 'linkedin', 'email', 'other'];
 
 const blankLead = () => ({
   name: '',
@@ -77,28 +69,33 @@ export default function LeadForm({ open, lead, onClose, onSave }) {
         className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-md mx-4">
-        <div className="rounded-xl border border-border bg-background shadow-lg p-6">
-          <div className="flex items-center justify-between mb-4">
+      <div className="relative w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="rounded-xl border border-border bg-surface shadow-xl p-6">
+          <div className="flex items-center justify-between mb-5">
             <h2 id="lead-form-title" className="text-lg font-semibold text-foreground">
               {lead ? 'Edit Lead' : 'Add Lead'}
             </h2>
-            <button type="button" onClick={onClose} className="text-muted hover:text-foreground">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-surface-subtle transition-colors"
+            >
               ✕
             </button>
           </div>
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-muted mb-1">Name</label>
                 <input
                   name="name"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className={`block w-full py-1.5 text-sm rounded border ${errors.name ? 'border-rose-500' : 'border-border'} focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none`}
+                  className={`block w-full px-3 py-2 text-sm rounded-lg border bg-background text-foreground ${errors.name ? 'border-rose-500' : 'border-border'} focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] outline-none`}
                   placeholder="Jane Doe"
                 />
-                {errors.name && <span className="text-xs text-rose-600">{errors.name}</span>}
+                {errors.name && <span className="text-xs text-rose-600 mt-1 block">{errors.name}</span>}
               </div>
               <div>
                 <label className="block text-xs font-semibold text-muted mb-1">Email</label>
@@ -107,10 +104,10 @@ export default function LeadForm({ open, lead, onClose, onSave }) {
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className={`block w-full py-1.5 text-sm rounded border ${errors.email ? 'border-rose-500' : 'border-border'} focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none`}
+                  className={`block w-full px-3 py-2 text-sm rounded-lg border bg-background text-foreground ${errors.email ? 'border-rose-500' : 'border-border'} focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] outline-none`}
                   placeholder="jane@example.com"
                 />
-                {errors.email && <span className="text-xs text-rose-600">{errors.email}</span>}
+                {errors.email && <span className="text-xs text-rose-600 mt-1 block">{errors.email}</span>}
               </div>
             </div>
             <div>
@@ -119,18 +116,18 @@ export default function LeadForm({ open, lead, onClose, onSave }) {
                 name="company"
                 value={form.company}
                 onChange={(e) => setForm({ ...form, company: e.target.value })}
-                className="block w-full py-1.5 text-sm rounded border border-border focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+                className="block w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] outline-none"
                 placeholder="Acme Inc."
               />
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-muted mb-1">Stage</label>
                 <select
                   name="stage"
                   value={form.stage}
                   onChange={(e) => setForm({ ...form, stage: e.target.value })}
-                  className="block w-full py-1.5 text-sm rounded border border-border focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+                  className="block w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] outline-none"
                 >
                   {STAGES.map((s) => (
                     <option key={s} value={s}>
@@ -145,7 +142,7 @@ export default function LeadForm({ open, lead, onClose, onSave }) {
                   name="priority"
                   value={form.priority}
                   onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                  className="block w-full py-1.5 text-sm rounded border border-border focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+                  className="block w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] outline-none"
                 >
                   {PRIORITIES.map((p) => (
                     <option key={p} value={p}>
@@ -160,17 +157,17 @@ export default function LeadForm({ open, lead, onClose, onSave }) {
                   name="source"
                   value={form.source}
                   onChange={(e) => setForm({ ...form, source: e.target.value })}
-                  className="block w-full py-1.5 text-sm rounded border border-border focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+                  className="block w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] outline-none"
                 >
                   {SOURCES.map((s) => (
                     <option key={s} value={s}>
-                      {capitalize(s.replace('-', ' '))}
+                      {capitalize(s.replace('_', ' '))}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-muted mb-1">Value ($)</label>
                 <input
@@ -178,7 +175,7 @@ export default function LeadForm({ open, lead, onClose, onSave }) {
                   type="number"
                   value={form.value}
                   onChange={(e) => setForm({ ...form, value: e.target.value })}
-                  className="block w-full py-1.5 text-sm rounded border border-border focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+                  className="block w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] outline-none tabular-nums"
                   placeholder="0"
                 />
               </div>
@@ -189,7 +186,7 @@ export default function LeadForm({ open, lead, onClose, onSave }) {
                   type="date"
                   value={form.expectedCloseDate}
                   onChange={(e) => setForm({ ...form, expectedCloseDate: e.target.value })}
-                  className="block w-full py-1.5 text-sm rounded border border-border focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+                  className="block w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] outline-none tabular-nums"
                 />
               </div>
             </div>
@@ -200,26 +197,26 @@ export default function LeadForm({ open, lead, onClose, onSave }) {
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 rows="3"
-                className="block w-full py-1.5 text-sm rounded border border-border focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
+                className="block w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] outline-none"
                 placeholder="Notes…"
               />
             </div>
             {errors.submit && (
               <p className="text-sm text-rose-600">{errors.submit}</p>
             )}
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="pt-2 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={saving}
-                className="px-4 py-1.5 text-sm rounded border border-border bg-background hover:bg-gray-50 disabled:opacity-50"
+                className="min-h-[40px] px-4 py-2 text-sm font-medium rounded-lg border border-border bg-background text-foreground hover:bg-surface-subtle disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-1.5 text-sm rounded border border-transparent bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="min-h-[40px] px-4 py-2 text-sm font-medium rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? 'Saving…' : 'Save lead'}
               </button>

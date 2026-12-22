@@ -80,9 +80,14 @@ export default function NotesGrid() {
   };
 
   const visibleNotes = notes.filter((n) => {
-    if (chipFilter === 'pinned') return n.pinned;
-    if (chipFilter === 'linked') return Boolean(n.lead_id);
-    if (chipFilter === 'unlinked') return !n.lead_id;
+    if (chipFilter === 'pinned' && !n.pinned) return false;
+    if (chipFilter === 'linked' && !n.lead_id) return false;
+    if (chipFilter === 'unlinked' && n.lead_id) return false;
+    if (showPinnedOnly && !n.pinned) return false;
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      if (!String(n.content || '').toLowerCase().includes(q)) return false;
+    }
     return true;
   });
   const pinnedNotes = visibleNotes.filter((n) => n.pinned);
@@ -215,8 +220,8 @@ export default function NotesGrid() {
         </label>
       </div>
 
-      {/* Masonry layout using CSS columns */}
-      <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
+      {/* Aligned responsive grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
         {[...pinnedNotes, ...unpinnedNotes].map((note) => (
           <NoteCard
             key={note.id}
