@@ -119,3 +119,32 @@ export function TasksSkeleton() {
     </div>
   );
 }
+
+export function NotesSkeleton() {
+  return (
+    <div role="status" aria-label="Loading notes" className="w-full pb-10 space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-2">
+          <SkeletonBlock className="h-7 w-28" />
+          <SkeletonBlock className="h-4 w-52" />
+        </div>
+        <SkeletonBlock className="h-11 w-28" />
+      </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <SkeletonBlock key={i} className="h-20 rounded-xl" />
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {[0, 1, 2, 3].map((i) => (
+          <SkeletonBlock key={i} className="h-9 w-20 rounded-full" />
+        ))}
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <SkeletonBlock key={i} className="h-40 rounded-xl" />
+        ))}
+      </div>
+    </div>
+  );
+}

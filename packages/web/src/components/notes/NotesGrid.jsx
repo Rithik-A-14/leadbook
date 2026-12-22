@@ -5,6 +5,7 @@ import { notesApi } from '../../api/notes';
 import NoteCard from './NoteCard.jsx';
 import NoteForm from './NoteForm.jsx';
 import { useUndoToast } from '../../hooks/useUndoToast';
+import { NotesSkeleton, useDelayedLoading } from '../ui/Skeleton';
 
 export default function NotesGrid() {
   const [notes, setNotes] = useState([]);
@@ -96,13 +97,10 @@ export default function NotesGrid() {
   const totalLinked = notes.filter((n) => Boolean(n.lead_id)).length;
   const totalUnlinked = notes.length - totalLinked;
 
+  const showSkeleton = useDelayedLoading(loading, 300);
+
   if (loading) {
-    return (
-      <div role="status" className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
-        <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
-        <span>Loading notes…</span>
-      </div>
-    );
+    return showSkeleton ? <NotesSkeleton /> : null;
   }
 
   if (error) {
