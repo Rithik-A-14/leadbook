@@ -17,9 +17,9 @@ export default function PipelineChart({ data }) {
               >
                 {stage.stage.charAt(0).toUpperCase() + stage.stage.slice(1)}
               </span>
-              <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div className="flex-1 h-2 bg-surface-subtle rounded-full overflow-hidden">
                 <div
-                  className={`h-full ${getStageColor(stage.stage)} transition-all duration-500`}
+                  className={`h-full ${getStageBarColor(stage.stage)} rounded-full transition-all duration-500 motion-reduce:transition-none`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -41,12 +41,23 @@ export default function PipelineChart({ data }) {
 }
 
 function getStageColor(stage) {
-  switch (stage) {
-    case 'new': return 'text-blue-600';
-    case 'qualified': return 'text-purple-600';
-    case 'proposal': return 'text-amber-600';
-    case 'won': return 'text-emerald-600';
-    case 'lost': return 'text-rose-600';
-    default: return 'text-gray-600';
+  switch (String(stage || '').toLowerCase()) {
+    case 'new': return 'text-blue-600 dark:text-blue-400';
+    case 'qualified': return 'text-purple-600 dark:text-purple-400';
+    case 'proposal': return 'text-amber-600 dark:text-amber-400';
+    case 'won': return 'text-emerald-600 dark:text-emerald-400';
+    case 'lost': return 'text-rose-600 dark:text-rose-400';
+    default: return 'text-muted';
+  }
+}
+
+function getStageBarColor(stage) {
+  switch (String(stage || '').toLowerCase()) {
+    case 'new': return 'bg-blue-600';
+    case 'qualified': return 'bg-purple-600';
+    case 'proposal': return 'bg-amber-500';
+    case 'won': return 'bg-emerald-600';
+    case 'lost': return 'bg-rose-600';
+    default: return 'bg-slate-500';
   }
 }

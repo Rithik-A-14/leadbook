@@ -26,7 +26,17 @@ export default function Contacts() {
     setLoading(true);
     try {
       const { data } = await contactsApi.list();
-      setContacts(Array.isArray(data) ? data : data.contacts ?? []);
+      const raw = Array.isArray(data) ? data : data.contacts ?? [];
+      setContacts(
+        raw.map((c) => ({
+          ...c,
+          company:
+            c.company ||
+            (typeof c.name === 'string' && c.name.includes(' · ')
+              ? c.name.split(' · ').slice(1).join(' · ')
+              : ''),
+        }))
+      );
       setError(null);
     } catch (err) {
       setError(err.message || 'Failed to load contacts');

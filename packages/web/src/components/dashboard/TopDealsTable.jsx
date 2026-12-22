@@ -30,9 +30,9 @@ export default function TopDealsTable({ deals }) {
           </thead>
           <tbody className="divide-y divide-border">
             {deals.map((deal) => (
-              <tr key={deal.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 text-sm text-foreground">
-                  Lead #{deal.id.slice(0, 8)}
+              <tr key={deal.id} className="hover:bg-surface-subtle">
+                <td className="px-4 py-3 text-sm text-foreground font-medium">
+                  {deal.lead_name || deal.leadName || `Lead #${deal.id.slice(0, 8)}`}
                 </td>
                 <td className="px-4 py-3 text-sm text-muted">
                   {deal.stage.charAt(0).toUpperCase() + deal.stage.slice(1)}

@@ -22,14 +22,14 @@ const normalizeLead = (lead) => ({
   priority: lead.priority || 'medium',
   source: lead.source || 'website',
   value: lead.value,
-  expectedCloseDate: lead.expectedCloseDate || '',
+  expectedCloseDate: lead.expectedCloseDate || lead.expected_close_date || '',
   notes: lead.notes || '',
-  createdAt: lead.createdAt || new Date().toISOString(),
+  createdAt: lead.createdAt || lead.created_at || new Date().toISOString(),
 });
 
 const normalizeResponse = (data) => {
   if (Array.isArray(data)) return { leads: data.map(normalizeLead), total: data.length };
-  const leads = (data.data || []).map(normalizeLead);
+  const leads = (data.leads || data.data || []).map(normalizeLead);
   const total = data.meta?.total ?? data.total ?? leads.length;
   return { leads, total };
 };

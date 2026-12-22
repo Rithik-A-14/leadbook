@@ -102,12 +102,14 @@ async function seedDemo() {
 
     const passwordHash = await bcrypt.hash(DEMO_PASSWORD, config.bcryptSaltRounds);
     const userRes = await client.query(
-      `INSERT INTO users (email, password_hash, provider)
-       VALUES ($1, $2, 'email')
+      `INSERT INTO users (email, password_hash, provider, display_name, company)
+       VALUES ($1, $2, 'email', $3, $4)
        ON CONFLICT (email)
-       DO UPDATE SET password_hash = EXCLUDED.password_hash
+       DO UPDATE SET password_hash = EXCLUDED.password_hash,
+                     display_name = EXCLUDED.display_name,
+                     company = EXCLUDED.company
        RETURNING id, email`,
-      [DEMO_EMAIL, passwordHash]
+      [DEMO_EMAIL, passwordHash, 'Alex Rivera', 'Rivera Advisory']
     );
     const userId = userRes.rows[0].id;
 
@@ -126,11 +128,14 @@ async function seedDemo() {
       const firstName = (personPart || lead.name).replace(/^Dr\.\s+/, '').split(' ')[0];
       const companyName = companyPart || lead.name;
 
+      const expectedCloseDate = daysFromToday(((i % 6) + 1) * 7);
+      const leadNote = `${companyName}: ${NOTE_TEMPLATES[i % NOTE_TEMPLATES.length]}`;
+
       const leadRes = await client.query(
-        `INSERT INTO leads (user_id, name, email, phone, stage, priority, source, value, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9)
+        `INSERT INTO leads (user_id, name, email, phone, stage, priority, source, value, expected_close_date, notes, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)
          RETURNING id`,
-        [userId, lead.name, lead.email, lead.phone, lead.stage, lead.priority, lead.source, lead.value, createdAt]
+        [userId, lead.name, lead.email, lead.phone, lead.stage, lead.priority, lead.source, lead.value, expectedCloseDate, leadNote, createdAt]
       );
       const leadId = leadRes.rows[0].id;
       leadIds.push(leadId);

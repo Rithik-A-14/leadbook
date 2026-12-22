@@ -185,12 +185,14 @@ export default function Tasks() {
         <div className="flex justify-between mb-2">
           <span className="text-sm font-semibold text-foreground">Completion Progress</span>
           <span className="text-sm font-medium text-[var(--accent)] tabular-nums">
-            {stats?.completed_count ?? 0} of {stats?.total ?? 0} done ({progress}%)
+            {stats?.completed_count ?? stats?.completed ?? completed.length} of {stats?.total ?? tasks.length} done ({progress}%)
           </span>
         </div>
         <TaskProgressBar progress={progress} />
         <div className="flex flex-wrap justify-between gap-2 text-xs text-muted mt-2">
-          <span>{stats?.overdue_count ?? 0} overdue · {stats?.today_count ?? 0} due today</span>
+          <span>
+            {stats?.overdue_count ?? stats?.overdue ?? overdue.length} overdue · {stats?.today_count ?? stats?.dueToday ?? dueToday.length} due today
+          </span>
         </div>
       </div>
 
