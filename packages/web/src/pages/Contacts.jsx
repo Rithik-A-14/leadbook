@@ -5,6 +5,7 @@ import ContactsGrid from '../components/contacts/ContactsGrid';
 import ContactTags from '../components/contacts/ContactTags';
 import ContactDetailDrawer from '../components/contacts/ContactDetailDrawer';
 import ContactForm from '../components/contacts/ContactForm';
+import { useUndoToast } from '../hooks/useUndoToast';
 
 /**
  * Contacts page — searchable, taggable contact grid with favorites, a detail
@@ -21,6 +22,7 @@ export default function Contacts() {
   const [drawerContact, setDrawerContact] = useState(null);
   const [formContact, setFormContact] = useState(null); // null => add
   const [openForm, setOpenForm] = useState(false);
+  const { scheduleUndo } = useUndoToast();
 
   const fetchContacts = useCallback(async () => {
     setLoading(true);
@@ -107,15 +109,18 @@ export default function Contacts() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this contact?')) return;
-    try {
-      await contactsApi.remove(id);
-      setDrawerContact(null);
-      await fetchContacts();
-    } catch (err) {
-      setError(err.message || 'Failed to delete contact');
-    }
+  const handleDelete = (id) => {
+    const previous = contacts;
+    const target = contacts.find((c) => c.id === id);
+    setContacts((prev) => prev.filter((c) => c.id !== id));
+    setDrawerContact(null);
+    scheduleUndo({
+      message: `Deleted ${target?.name || 'contact'}`,
+      onUndo: () => setContacts(previous),
+      onCommit: async () => {
+        await contactsApi.remove(id);
+      },
+    });
   };
 
   return (

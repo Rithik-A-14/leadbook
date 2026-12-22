@@ -7,6 +7,8 @@ import LeadCsvExport from '../components/leads/LeadCsvExport';
 import LeadForm from '../components/leads/LeadForm';
 import LeadDetailDrawer from '../components/leads/LeadDetailDrawer';
 import { formatCurrency } from '../lib/utils';
+import { LeadsSkeleton, useDelayedLoading } from '../components/ui/Skeleton';
+import { useUndoToast } from '../hooks/useUndoToast';
 
 const DEFAULT_FILTERS = { stage: '', priority: '', source: '', search: '', page: 1 };
 const DEFAULT_SORT = { column: 'createdAt', direction: 'desc' };
@@ -48,6 +50,7 @@ export default function Leads() {
   const [editing, setEditing] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerLead, setDrawerLead] = useState(null);
+  const { scheduleUndo } = useUndoToast();
 
   const buildParams = useCallback(() => ({
     stage: filters.stage,
@@ -109,15 +112,28 @@ export default function Leads() {
     setDrawerOpen(true);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this lead?')) return;
-    try {
-      await leadsApi.remove(id);
-      await fetchLeads();
-      setSelectedIds(new Set());
-    } catch (err) {
-      window.alert(err.message || 'Delete failed.');
-    }
+  const handleDelete = (id) => {
+    const previousLeads = leads;
+    const previousTotal = total;
+    const target = leads.find((l) => l.id === id);
+    setLeads((prev) => prev.filter((l) => l.id !== id));
+    setTotal((prev) => Math.max(0, prev - 1));
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+    scheduleUndo({
+      message: `Deleted ${target?.name || 'lead'}`,
+      onUndo: () => {
+        setLeads(previousLeads);
+        setTotal(previousTotal);
+      },
+      onCommit: async () => {
+        await leadsApi.remove(id);
+        await fetchLeads();
+      },
+    });
   };
 
   const handleBulkDelete = async () => {
@@ -141,6 +157,8 @@ export default function Leads() {
     setEditing(null);
     await fetchLeads();
   };
+
+  const showSkeleton = useDelayedLoading(loading, 300);
 
   const canDelete = selectedIds.size > 0;
 
@@ -245,10 +263,7 @@ export default function Leads() {
 
       {/* Views */}
       {loading ? (
-        <div role="status" className="mt-10 py-10 flex flex-col items-center justify-center gap-3 text-muted">
-          <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
-          <span>Loading leads…</span>
-        </div>
+        showSkeleton ? <LeadsSkeleton /> : null
       ) : error ? null : (
         <div className="mt-4">
           {view === 'table' ? (

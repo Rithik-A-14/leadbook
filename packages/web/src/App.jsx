@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Shell, Header, Sidebar } from './components/layout/shell.jsx';
 import CommandMenu from './components/ui/CommandMenu.jsx';
+import { UndoToastProvider } from './components/ui/UndoToast.jsx';
 import Contacts from './pages/Contacts';
 import Dashboard from './pages/Dashboard';
 import Leads from './pages/Leads';
@@ -78,6 +79,7 @@ export default function App() {
   if (route === '/' && !isAuthenticated) return <Landing />;
 
   return (
+    <UndoToastProvider>
     <Shell>
       <CommandMenu
         open={commandOpen}
@@ -130,5 +132,6 @@ export default function App() {
         </div>
       </div>
     </Shell>
+    </UndoToastProvider>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X, Mail, Phone, Building2, Tag, Edit2, Trash2, Loader2 } from 'lucide-react';
 import api from '../../api/axios';
+import { useSwipeToDismiss } from '../../hooks/useSwipeToDismiss';
 
 /**
  * ContactDetailDrawer is a slide-over drawer showing all contact info plus
@@ -16,6 +17,7 @@ export default function ContactDetailDrawer({
 }) {
   const [leads, setLeads] = useState([]);
   const [leadsLoading, setLeadsLoading] = useState(false);
+  const { sheetProps } = useSwipeToDismiss(onClose);
 
   useEffect(() => {
     if (!open || !contact) return;
@@ -42,13 +44,17 @@ export default function ContactDetailDrawer({
         className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
         onClick={onClose}
       />
-      {/* Drawer panel */}
+      {/* Drawer panel (bottom sheet on mobile with swipe-to-dismiss, right drawer on sm+) */}
       <div
-        className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-background border-l border-border shadow-2xl flex flex-col translate-x-0 transition-transform duration-300"
+        {...sheetProps}
+        className="fixed inset-x-0 bottom-0 max-h-[88vh] rounded-t-2xl sm:rounded-none sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none z-50 w-full sm:max-w-md bg-background border-t sm:border-t-0 sm:border-l border-border shadow-2xl flex flex-col transition-transform duration-300 motion-reduce:transition-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby="contact-drawer-title"
       >
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1" aria-hidden="true">
+          <div className="h-1 w-10 rounded-full bg-border" />
+        </div>
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h2 id="contact-drawer-title" className="text-lg font-bold">
             {contact.name}

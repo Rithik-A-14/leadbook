@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useOptimistic, startTransition } from 'react';
 import { Plus } from 'lucide-react';
 import { tasksApi } from '../api/tasks';
 import TaskGroup from '../components/tasks/task-group.jsx';
 import TaskProgressBar from '../components/tasks/task-progress-bar.jsx';
+import { TasksSkeleton, useDelayedLoading } from '../components/ui/Skeleton';
+import { useUndoToast } from '../hooks/useUndoToast';
 
 const STATUS_GROUPS = [
   { id: 'overdue', label: 'Overdue', icon: 'clock', color: 'text-rose-600' },
@@ -13,12 +15,18 @@ const STATUS_GROUPS = [
 
 export default function Tasks() {
   const [tasks, setTasks] = useState([]);
+  const [optimisticTasks, applyOptimisticToggle] = useOptimistic(
+    tasks,
+    (state, { id, completed }) =>
+      state.map((t) => (t.id === id ? { ...t, completed } : t))
+  );
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [newTitle, setNewTitle] = useState('');
   const [newDueDate, setNewDueDate] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const { scheduleUndo } = useUndoToast();
 
   useEffect(() => {
     load();
@@ -42,7 +50,7 @@ export default function Tasks() {
 
   const today = new Date().toISOString().slice(0, 10);
 
-  const visibleTasks = tasks.filter((t) => {
+  const visibleTasks = optimisticTasks.filter((t) => {
     if (statusFilter === 'all') return true;
     if (statusFilter === 'completed') return t.completed;
     return !t.completed && t.status === statusFilter;
@@ -53,20 +61,18 @@ export default function Tasks() {
   const upcoming = visibleTasks.filter((t) => !t.completed && (!t.due_date || t.due_date > today));
   const completed = visibleTasks.filter((t) => t.completed);
 
-  const handleToggle = async (task) => {
-    const previous = tasks;
+  const handleToggle = (task) => {
     const nextCompleted = !task.completed;
     setError(null);
-    setTasks((prev) =>
-      prev.map((t) => (t.id === task.id ? { ...t, completed: nextCompleted } : t))
-    );
-    try {
-      await tasksApi.update(task.id, { completed: nextCompleted });
-      await load();
-    } catch (err) {
-      setTasks(previous);
-      setError(err.message || 'Failed to update task.');
-    }
+    startTransition(async () => {
+      applyOptimisticToggle({ id: task.id, completed: nextCompleted });
+      try {
+        await tasksApi.update(task.id, { completed: nextCompleted });
+        await load();
+      } catch (err) {
+        setError(err.message || 'Failed to update task.');
+      }
+    });
   };
 
   const handleCreate = async (e) => {
@@ -87,23 +93,24 @@ export default function Tasks() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this task?')) return;
-    try {
-      await tasksApi.remove(id);
-      await load();
-    } catch (err) {
-      setError(err.message || 'Failed to delete task.');
-    }
+  const handleDelete = (id) => {
+    const previous = tasks;
+    const target = tasks.find((t) => t.id === id);
+    setTasks((prev) => prev.filter((t) => t.id !== id));
+    scheduleUndo({
+      message: `Deleted ${target?.title || 'task'}`,
+      onUndo: () => setTasks(previous),
+      onCommit: async () => {
+        await tasksApi.remove(id);
+        await load();
+      },
+    });
   };
 
+  const showSkeleton = useDelayedLoading(loading, 300);
+
   if (loading) {
-    return (
-      <div role="status" className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
-        <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
-        <span>Loading tasks…</span>
-      </div>
-    );
+    return showSkeleton ? <TasksSkeleton /> : null;
   }
 
   if (error) {

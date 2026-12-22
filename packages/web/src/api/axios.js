@@ -14,6 +14,14 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    if (
+      String(config.method || '').toLowerCase() === 'post' &&
+      !config.headers['Idempotency-Key'] &&
+      typeof crypto !== 'undefined' &&
+      typeof crypto.randomUUID === 'function'
+    ) {
+      config.headers['Idempotency-Key'] = crypto.randomUUID();
+    }
     return config;
   },
   (error) => Promise.reject(error)

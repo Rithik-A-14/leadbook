@@ -9,6 +9,24 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Leadbook</title>
+    <script type="speculationrules">
+      {
+        "prerender": [
+          {
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": "/logout*" } },
+                { "not": { "href_matches": "/auth/*" } },
+                { "not": { "href_matches": "/magic-link/*" } },
+                { "not": { "href_matches": "/api/*" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
     <script>
       (function () {
         try {

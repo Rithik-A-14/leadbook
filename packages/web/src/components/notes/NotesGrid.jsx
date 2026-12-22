@@ -4,6 +4,7 @@ import { leadsApi } from '../../api/leads';
 import { notesApi } from '../../api/notes';
 import NoteCard from './NoteCard.jsx';
 import NoteForm from './NoteForm.jsx';
+import { useUndoToast } from '../../hooks/useUndoToast';
 
 export default function NotesGrid() {
   const [notes, setNotes] = useState([]);
@@ -16,6 +17,7 @@ export default function NotesGrid() {
   const [chipFilter, setChipFilter] = useState('all'); // 'all' | 'pinned' | 'linked' | 'unlinked'
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const { scheduleUndo } = useUndoToast();
 
   const fetchNotes = useCallback(async () => {
     setLoading(true);
@@ -65,14 +67,16 @@ export default function NotesGrid() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this note?')) return;
-    try {
-      await notesApi.remove(id);
-      await fetchNotes();
-    } catch (err) {
-      setError(err.message || 'Failed to delete note.');
-    }
+  const handleDelete = (id) => {
+    const previous = notes;
+    setNotes((prev) => prev.filter((n) => n.id !== id));
+    scheduleUndo({
+      message: 'Deleted note',
+      onUndo: () => setNotes(previous),
+      onCommit: async () => {
+        await notesApi.remove(id);
+      },
+    });
   };
 
   const visibleNotes = notes.filter((n) => {

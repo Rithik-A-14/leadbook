@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Plus, Sparkles, Wifi } from 'lucide-react';
 import api from '../api/axios';
 import { dashboardApi } from '../api/dashboard';
+import { useStaleWhileRevalidate } from '../hooks/useStaleWhileRevalidate';
 import {
   KPICard,
   PipelineChart,
@@ -11,30 +12,19 @@ import {
   RecentActivity,
 } from '../components/dashboard';
 import { formatCurrency } from '../lib/utils';
+import { DashboardSkeleton, useDelayedLoading } from '../components/ui/Skeleton';
 
 const DATE_RANGES = ['7d', '30d', '90d', 'All'];
 
 export default function Dashboard() {
-  const [stats, setStats] = useState(null);
+  const { data: stats, loading, error } = useStaleWhileRevalidate(
+    'dashboard:stats',
+    () => dashboardApi.stats().then((res) => res.data)
+  );
   const [range, setRange] = useState('30d');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [insights, setInsights] = useState(null);
   const [insightsLoading, setInsightsLoading] = useState(false);
   const [insightsError, setInsightsError] = useState(null);
-
-  useEffect(() => {
-    dashboardApi
-      .stats()
-      .then((res) => {
-        setStats(res.data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message || 'Failed to load dashboard.');
-        setLoading(false);
-      });
-  }, []);
 
   const handleAnalyzePipeline = async () => {
     setInsightsLoading(true);
@@ -53,13 +43,10 @@ export default function Dashboard() {
     }
   };
 
+  const showSkeleton = useDelayedLoading(loading, 300);
+
   if (loading) {
-    return (
-      <div role="status" className="w-full py-12 flex flex-col items-center justify-center gap-3 text-muted">
-        <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
-        <span>Loading dashboard…</span>
-      </div>
-    );
+    return showSkeleton ? <DashboardSkeleton /> : null;
   }
 
   if (error) {

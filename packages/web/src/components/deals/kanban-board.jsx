@@ -4,6 +4,7 @@ import { leadsApi } from '../../api/leads';
 import { PIPELINE_STAGES } from '../../lib/constants';
 import { cn } from '../../lib/utils';
 import { useState, useEffect } from 'react';
+import { PipelineSkeleton, useDelayedLoading } from '../ui/Skeleton';
 
 export default function KanbanBoard({ className }) {
   const [deals, setDeals] = useState([]);
@@ -87,13 +88,10 @@ export default function KanbanBoard({ className }) {
     ? Math.round(((stageTotals.won?.count || 0) / totalDealsCount) * 100)
     : 0;
 
+  const showSkeleton = useDelayedLoading(loading, 300);
+
   if (loading) {
-    return (
-      <div role="status" className="max-w-5xl mx-auto py-10 flex flex-col items-center justify-center gap-3 text-muted">
-        <div className="w-6 h-6 animate-spin rounded-full border-2 border-primary-600 border-t-transparent" />
-        <span>Loading pipeline…</span>
-      </div>
-    );
+    return showSkeleton ? <PipelineSkeleton /> : null;
   }
 
   if (error) {

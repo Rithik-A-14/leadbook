@@ -4,6 +4,7 @@ import { leadsApi } from '../../api/leads';
 import api from '../../api/axios';
 import LeadForm from './LeadForm';
 import EmailGeneratorModal from './EmailGeneratorModal';
+import { useSwipeToDismiss } from '../../hooks/useSwipeToDismiss';
 
 const STAGE_LABELS = {
   new: 'New',
@@ -25,6 +26,7 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {  const [edit
   const [aiResult, setAiResult] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const { sheetProps } = useSwipeToDismiss(onClose);
 
   useEffect(() => {
     const onEsc = (e) => e.key === 'Escape' && onClose();
@@ -75,7 +77,7 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {  const [edit
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lead-detail-title"
@@ -84,8 +86,14 @@ export default function LeadDetailDrawer({ lead, open, onClose }) {  const [edit
         className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-2xl mx-4 flex h-[80vh] flex-col">
-        <div className="rounded-xl border border-border bg-background shadow-2xl flex flex-col">
+      <div
+        {...sheetProps}
+        className="relative w-full sm:max-w-2xl sm:mx-4 flex max-h-[90vh] sm:h-[80vh] flex-col"
+      >
+        <div className="rounded-t-2xl sm:rounded-xl border border-border bg-background shadow-2xl flex flex-col overflow-hidden">
+          <div className="sm:hidden flex justify-center pt-2.5 pb-1" aria-hidden="true">
+            <div className="h-1 w-10 rounded-full bg-border" />
+          </div>
           <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-lg font-bold">
