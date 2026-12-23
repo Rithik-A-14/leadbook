@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Github, Kanban, ShieldCheck, Sparkles } from 'lucide-react';
+import { Kanban, ShieldCheck, Sparkles } from 'lucide-react';
 import { authApi } from '../api/auth';
 import BrandMark from '../components/ui/BrandMark.jsx';
 import ThemeToggle from '../components/ui/ThemeToggle.jsx';
@@ -11,7 +11,7 @@ const VALUE_PROPS = [
   {
     icon: Kanban,
     title: 'Visual pipeline',
-    description: 'Track every deal from New to Won with saved drag-and-drop order.',
+    description: 'Track every deal from New to Won with saved stage order.',
   },
   {
     icon: Sparkles,
@@ -21,20 +21,16 @@ const VALUE_PROPS = [
   {
     icon: ShieldCheck,
     title: 'Secure auth',
-    description: 'JWT sessions, bcrypt password hashing, OAuth, magic links, and tenant isolation.',
+    description: 'JWT sessions, bcrypt password hashing, and strict tenant isolation.',
   },
 ];
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [magicEmail, setMagicEmail] = useState('');
   const [loading, setLoading] = useState(false);
-  const [magicLoading, setMagicLoading] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
-  const [sent, setSent] = useState(false);
-  const [sentEmail, setSentEmail] = useState('');
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -58,26 +54,6 @@ export default function Login() {
     setEmail(DEMO_EMAIL);
     setPassword(DEMO_PASSWORD);
     setNotice('Demo credentials filled. Click Sign in to explore the seeded workspace.');
-  };
-
-  const handleMagicLink = async (e) => {
-    e.preventDefault();
-    setError(null);
-    setMagicLoading(true);
-    try {
-      await authApi.requestMagicLink(magicEmail);
-      setSentEmail(magicEmail);
-      setSent(true);
-      setMagicEmail('');
-    } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Failed to send magic link');
-    } finally {
-      setMagicLoading(false);
-    }
-  };
-
-  const handleOAuth = (provider) => {
-    window.location.href = `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}/auth/oauth/${provider}`;
   };
 
   return (
@@ -150,135 +126,64 @@ export default function Login() {
             </p>
           </div>
 
-          {!sent ? (
-            <>
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-lg border border-primary-500/40 bg-primary-500/10 px-4 py-2 text-sm font-medium text-foreground hover:bg-primary-500/20 transition focus:outline-none focus:ring-2 focus:ring-primary-500"
-              >
-                <Sparkles size={16} className="text-[var(--accent)]" aria-hidden="true" />
-                Try the demo account
-              </button>
+          <button
+            type="button"
+            onClick={handleFillDemo}
+            className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-lg border border-primary-500/40 bg-primary-500/10 px-4 py-2 text-sm font-medium text-foreground hover:bg-primary-500/20 transition focus:outline-none focus:ring-2 focus:ring-primary-500"
+          >
+            <Sparkles size={16} className="text-[var(--accent)]" aria-hidden="true" />
+            Try the demo account
+          </button>
 
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div>
-                  <label htmlFor="login-email" className="block text-sm font-medium text-foreground mb-1">
-                    Email
-                  </label>
-                  <input
-                    id="login-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    placeholder="you@company.com"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="login-password" className="block text-sm font-medium text-foreground mb-1">
-                    Password
-                  </label>
-                  <input
-                    id="login-password"
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    placeholder="••••••••"
-                  />
-                </div>
-
-                {error && (
-                  <p role="alert" className="text-sm text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg">
-                    {error}
-                  </p>
-                )}
-                {notice && (
-                  <p role="status" className="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg">
-                    {notice}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full min-h-[44px] px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-hover)] disabled:opacity-60 transition focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-background"
-                >
-                  {loading ? 'Signing in…' : 'Sign in'}
-                </button>
-              </form>
-
-              <div className="relative flex items-center justify-center">
-                <div className="absolute inset-x-0 border-t border-border" />
-                <span className="relative bg-background px-3 text-xs text-muted">
-                  Or continue with
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleOAuth('google')}
-                  className="min-h-[44px] flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-border bg-surface text-sm font-medium text-foreground hover:bg-surface-subtle transition focus:outline-none focus:ring-2 focus:ring-primary-500"
-                >
-                  Google
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleOAuth('github')}
-                  className="min-h-[44px] flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-border bg-surface text-sm font-medium text-foreground hover:bg-surface-subtle transition focus:outline-none focus:ring-2 focus:ring-primary-500"
-                >
-                  <Github size={16} aria-hidden="true" />
-                  <span>GitHub</span>
-                </button>
-              </div>
-
-              <div className="border-t border-border pt-5">
-                <p className="text-sm text-muted mb-3">Or sign in with a magic link</p>
-                <form onSubmit={handleMagicLink} className="flex flex-col sm:flex-row gap-2">
-                  <label htmlFor="magic-email" className="sr-only">
-                    Magic link email
-                  </label>
-                  <input
-                    id="magic-email"
-                    type="email"
-                    required
-                    value={magicEmail}
-                    onChange={(e) => setMagicEmail(e.target.value)}
-                    className="flex-1 min-h-[44px] px-3 py-2 rounded-lg border border-border bg-surface text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    placeholder="you@company.com"
-                  />
-                  <button
-                    type="submit"
-                    disabled={magicLoading}
-                    className="min-h-[44px] shrink-0 px-4 py-2 rounded-lg border border-border bg-surface text-sm font-medium text-foreground hover:bg-surface-subtle disabled:opacity-60 transition focus:outline-none focus:ring-2 focus:ring-primary-500"
-                  >
-                    {magicLoading ? 'Sending…' : 'Send link'}
-                  </button>
-                </form>
-              </div>
-            </>
-          ) : (
-            <div className="rounded-xl border border-border bg-surface p-6 text-center" role="status">
-              <h2 className="text-lg font-semibold text-foreground">Check your email</h2>
-              <p className="mt-2 text-sm text-muted mb-6">
-                A magic link has been sent to {sentEmail || 'your inbox'}.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSent(false);
-                  setSentEmail('');
-                }}
-                className="min-h-[44px] px-4 text-sm font-medium text-[var(--accent)] hover:underline"
-              >
-                Back to sign in
-              </button>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label htmlFor="login-email" className="block text-sm font-medium text-foreground mb-1">
+                Email
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
+                placeholder="you@company.com"
+              />
             </div>
-          )}
+            <div>
+              <label htmlFor="login-password" className="block text-sm font-medium text-foreground mb-1">
+                Password
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500"
+                placeholder="••••••••"
+              />
+            </div>
+
+            {error && (
+              <p role="alert" className="text-sm text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg">
+                {error}
+              </p>
+            )}
+            {notice && (
+              <p role="status" className="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg">
+                {notice}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full min-h-[44px] px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-hover)] disabled:opacity-60 transition focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-background"
+            >
+              {loading ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
         </div>
       </section>
     </main>
