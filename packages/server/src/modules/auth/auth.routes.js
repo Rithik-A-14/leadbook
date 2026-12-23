@@ -2,7 +2,6 @@ import express from 'express';
 import { asyncHandler } from '../../middleware/asyncHandler.js';
 import { protect } from '../../middleware/auth.js';
 import {
-  registerCtrl,
   loginCtrl,
   meCtrl,
   updateProfileCtrl,
@@ -12,7 +11,6 @@ import {
 
 const router = express.Router();
 
-router.post('/register', asyncHandler(registerCtrl));
 router.post('/login', asyncHandler(loginCtrl));
 router.get('/me', protect, asyncHandler(meCtrl));
 router.patch('/profile', protect, asyncHandler(updateProfileCtrl));

@@ -36,22 +36,6 @@ export default function Login() {
   const [sent, setSent] = useState(false);
   const [sentEmail, setSentEmail] = useState('');
 
-  const handleRegister = async (e) => {
-    e.preventDefault();
-    setError(null);
-    setNotice(null);
-    setLoading(true);
-    try {
-      await authApi.register({ email, password });
-      setPassword('');
-      setNotice('Account created. You can sign in now.');
-    } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Registration failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleLogin = async (e) => {
     e.preventDefault();
     setError(null);
@@ -251,17 +235,6 @@ export default function Login() {
                   <span>GitHub</span>
                 </button>
               </div>
-
-              <p className="text-center text-sm text-muted">
-                New to Leadbook?{' '}
-                <button
-                  type="button"
-                  onClick={handleRegister}
-                  className="font-medium text-[var(--accent)] hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500 rounded"
-                >
-                  Create account
-                </button>
-              </p>
 
               <div className="border-t border-border pt-5">
                 <p className="text-sm text-muted mb-3">Or sign in with a magic link</p>

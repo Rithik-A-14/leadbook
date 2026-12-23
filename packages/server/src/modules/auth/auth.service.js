@@ -39,26 +39,6 @@ function signTokens(userId) {
   return { accessToken, refreshToken };
 }
 
-export async function register({ email, password }) {
-  const normalizedEmail = normalizeEmail(email);
-  validatePassword(password, 'Password');
-
-  const existing = await pool.query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
-  if (existing.rowCount > 0) {
-    throw new AppError('Email already registered', 409);
-  }
-
-  const passwordHash = await bcrypt.hash(password, config.bcryptSaltRounds);
-  const result = await pool.query(
-    'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email, created_at',
-    [normalizedEmail, passwordHash]
-  );
-
-  const user = result.rows[0];
-  const tokens = signTokens(user.id);
-  return { user: { id: user.id, email: user.email }, ...tokens };
-}
-
 export async function login({ email, password }) {
   const normalizedEmail = normalizeEmail(email);
 
@@ -136,4 +116,4 @@ export async function deleteAccount(userId) {
   return { ok: true };
 }
 
-export default { register, login, getProfile, updateProfile, changePassword, deleteAccount };
+export default { login, getProfile, updateProfile, changePassword, deleteAccount };

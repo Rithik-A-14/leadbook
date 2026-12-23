@@ -43,7 +43,6 @@ export const PRIORITY_COLORS = {
 
 export const API_ROUTES = {
   auth: {
-    register: '/auth/register',
     login: '/auth/login',
     oauthCallback: (provider) => `/auth/oauth/${provider}/callback`,
     requestMagicLink: '/auth/magic-link',

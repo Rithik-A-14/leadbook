@@ -41,7 +41,6 @@ app.use(requestId);
 app.use(idempotency());
 
 app.use('/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, prefix: '/auth/login' }));
-app.use('/auth/register', rateLimit({ windowMs: 60 * 60 * 1000, max: 5, prefix: '/auth/register' }));
 app.use('/auth/magic-link', rateLimit({ windowMs: 15 * 60 * 1000, max: 5, prefix: '/auth/magic-link' }));
 app.use('/auth/change-password', rateLimit({ windowMs: 15 * 60 * 1000, max: 5, prefix: '/auth/change-password' }));
 app.use('/ai', rateLimit({ windowMs: 60 * 1000, max: 30, prefix: '/ai' }));
